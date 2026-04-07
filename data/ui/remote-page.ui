@@ -1,0 +1,503 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <template class="ClickerRemotePage" parent="GtkBox">
+    <property name="orientation">vertical</property>
+
+    <child>
+      <object class="GtkScrolledWindow">
+        <property name="vexpand">true</property>
+        <property name="hscrollbar-policy">never</property>
+        <property name="vscrollbar-policy">automatic</property>
+        <child>
+          <object class="GtkBox">
+            <property name="orientation">vertical</property>
+            <child>
+              <object class="AdwClamp">
+                <property name="maximum-size">380</property>
+                <child>
+                  <object class="GtkBox" id="outer_box">
+                    <property name="orientation">vertical</property>
+                    <property name="spacing">12</property>
+                    <property name="halign">center</property>
+                    <property name="margin-top">12</property>
+                    <property name="margin-bottom">24</property>
+                    <property name="margin-start">16</property>
+                    <property name="margin-end">16</property>
+
+                    <!-- ── Power & Volume ─────────────────────────── -->
+                    <child>
+                      <object class="GtkCenterBox">
+                        <property name="margin-top">8</property>
+                        <property name="start-widget">
+                          <object class="GtkButton" id="power_button">
+                            <property name="tooltip-text" translatable="yes">Power</property>
+                            <property name="width-request">52</property>
+                            <property name="height-request">52</property>
+                            <child>
+                              <object class="GtkImage">
+                                <property name="icon-name">system-shutdown-symbolic</property>
+                                <property name="pixel-size">22</property>
+                              </object>
+                            </child>
+                            <style>
+                              <class name="circular"/>
+                              <class name="remote-key-danger"/>
+                            </style>
+                            <signal name="clicked" handler="on_power_clicked"/>
+                          </object>
+                        </property>
+                        <property name="end-widget">
+                          <object class="GtkBox">
+                            <property name="spacing">4</property>
+                            <style><class name="linked"/></style>
+                            <child>
+                              <object class="GtkButton" id="vol_mute_button">
+                                <property name="tooltip-text" translatable="yes">Mute</property>
+                                <property name="width-request">52</property>
+                                <property name="height-request">52</property>
+                                <child>
+                                  <object class="GtkImage">
+                                    <property name="icon-name">audio-volume-muted-symbolic</property>
+                                    <property name="pixel-size">22</property>
+                                  </object>
+                                </child>
+                                <signal name="clicked" handler="on_mute_clicked"/>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkButton" id="vol_down_button">
+                                <property name="tooltip-text" translatable="yes">Volume Down</property>
+                                <property name="width-request">52</property>
+                                <property name="height-request">52</property>
+                                <child>
+                                  <object class="GtkImage">
+                                    <property name="icon-name">audio-volume-low-symbolic</property>
+                                    <property name="pixel-size">22</property>
+                                  </object>
+                                </child>
+                                <signal name="clicked" handler="on_vol_down_clicked"/>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkButton" id="vol_up_button">
+                                <property name="tooltip-text" translatable="yes">Volume Up</property>
+                                <property name="width-request">52</property>
+                                <property name="height-request">52</property>
+                                <child>
+                                  <object class="GtkImage">
+                                    <property name="icon-name">audio-volume-high-symbolic</property>
+                                    <property name="pixel-size">22</property>
+                                  </object>
+                                </child>
+                                <signal name="clicked" handler="on_vol_up_clicked"/>
+                              </object>
+                            </child>
+                          </object>
+                        </property>
+                      </object>
+                    </child>
+
+                    <child>
+                      <object class="GtkSeparator"/>
+                    </child>
+
+                    <!-- ── Back / Home / Options ──────────────────── -->
+                    <child>
+                      <object class="GtkBox">
+                        <property name="halign">center</property>
+                        <property name="spacing">8</property>
+                        <child>
+                          <object class="GtkButton" id="back_button">
+                            <property name="tooltip-text" translatable="yes">Back</property>
+                            <property name="width-request">52</property>
+                            <property name="height-request">52</property>
+                            <child>
+                              <object class="GtkImage">
+                                <property name="icon-name">go-previous-symbolic</property>
+                                <property name="pixel-size">22</property>
+                              </object>
+                            </child>
+                            <style>
+                              <class name="circular"/>
+                              <class name="remote-key-flat"/>
+                            </style>
+                            <signal name="clicked" handler="on_back_clicked"/>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkButton" id="home_button">
+                            <property name="tooltip-text" translatable="yes">Home</property>
+                            <property name="width-request">52</property>
+                            <property name="height-request">52</property>
+                            <child>
+                              <object class="GtkImage">
+                                <property name="icon-name">go-home-symbolic</property>
+                                <property name="pixel-size">22</property>
+                              </object>
+                            </child>
+                            <style>
+                              <class name="circular"/>
+                              <class name="remote-key-flat"/>
+                            </style>
+                            <signal name="clicked" handler="on_home_clicked"/>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkButton" id="options_button">
+                            <property name="tooltip-text" translatable="yes">Options</property>
+                            <property name="width-request">52</property>
+                            <property name="height-request">52</property>
+                            <child>
+                              <object class="GtkImage">
+                                <property name="icon-name">open-menu-symbolic</property>
+                                <property name="pixel-size">22</property>
+                              </object>
+                            </child>
+                            <style>
+                              <class name="circular"/>
+                              <class name="remote-key-flat"/>
+                            </style>
+                            <signal name="clicked" handler="on_options_clicked"/>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+
+                    <!-- ── D-Pad ──────────────────────────────────── -->
+                    <child>
+                      <object class="GtkGrid">
+                        <property name="halign">center</property>
+                        <property name="row-spacing">4</property>
+                        <property name="column-spacing">4</property>
+                        <!-- Up -->
+                        <child>
+                          <object class="GtkButton" id="up_button">
+                            <property name="tooltip-text" translatable="yes">Up</property>
+                            <property name="width-request">52</property>
+                            <property name="height-request">52</property>
+                            <child>
+                              <object class="GtkImage">
+                                <property name="icon-name">go-up-symbolic</property>
+                                <property name="pixel-size">22</property>
+                              </object>
+                            </child>
+                            <style>
+                              <class name="circular"/>
+                              <class name="remote-key"/>
+                            </style>
+                            <layout>
+                              <property name="column">1</property>
+                              <property name="row">0</property>
+                            </layout>
+                          </object>
+                        </child>
+                        <!-- Left -->
+                        <child>
+                          <object class="GtkButton" id="left_button">
+                            <property name="tooltip-text" translatable="yes">Left</property>
+                            <property name="width-request">52</property>
+                            <property name="height-request">52</property>
+                            <child>
+                              <object class="GtkImage">
+                                <property name="icon-name">go-previous-symbolic</property>
+                                <property name="pixel-size">22</property>
+                              </object>
+                            </child>
+                            <style>
+                              <class name="circular"/>
+                              <class name="remote-key"/>
+                            </style>
+                            <layout>
+                              <property name="column">0</property>
+                              <property name="row">1</property>
+                            </layout>
+                          </object>
+                        </child>
+                        <!-- OK -->
+                        <child>
+                          <object class="GtkButton" id="ok_button">
+                            <property name="label" translatable="yes">OK</property>
+                            <property name="tooltip-text" translatable="yes">Select / OK</property>
+                            <property name="width-request">64</property>
+                            <property name="height-request">64</property>
+                            <style>
+                              <class name="circular"/>
+                              <class name="remote-key-ok"/>
+                            </style>
+                            <layout>
+                              <property name="column">1</property>
+                              <property name="row">1</property>
+                            </layout>
+                            <signal name="clicked" handler="on_ok_clicked"/>
+                          </object>
+                        </child>
+                        <!-- Right -->
+                        <child>
+                          <object class="GtkButton" id="right_button">
+                            <property name="tooltip-text" translatable="yes">Right</property>
+                            <property name="width-request">52</property>
+                            <property name="height-request">52</property>
+                            <child>
+                              <object class="GtkImage">
+                                <property name="icon-name">go-next-symbolic</property>
+                                <property name="pixel-size">22</property>
+                              </object>
+                            </child>
+                            <style>
+                              <class name="circular"/>
+                              <class name="remote-key"/>
+                            </style>
+                            <layout>
+                              <property name="column">2</property>
+                              <property name="row">1</property>
+                            </layout>
+                          </object>
+                        </child>
+                        <!-- Down -->
+                        <child>
+                          <object class="GtkButton" id="down_button">
+                            <property name="tooltip-text" translatable="yes">Down</property>
+                            <property name="width-request">52</property>
+                            <property name="height-request">52</property>
+                            <child>
+                              <object class="GtkImage">
+                                <property name="icon-name">go-down-symbolic</property>
+                                <property name="pixel-size">22</property>
+                              </object>
+                            </child>
+                            <style>
+                              <class name="circular"/>
+                              <class name="remote-key"/>
+                            </style>
+                            <layout>
+                              <property name="column">1</property>
+                              <property name="row">2</property>
+                            </layout>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+
+                    <child>
+                      <object class="GtkSeparator"/>
+                    </child>
+
+                    <!-- ── Media controls ─────────────────────────── -->
+                    <child>
+                      <object class="GtkBox">
+                        <property name="halign">center</property>
+                        <property name="spacing">8</property>
+                        <child>
+                          <object class="GtkButton" id="replay_button">
+                            <property name="tooltip-text" translatable="yes">Instant Replay</property>
+                            <property name="width-request">52</property>
+                            <property name="height-request">52</property>
+                            <child>
+                              <object class="GtkImage">
+                                <property name="icon-name">media-playlist-repeat-symbolic</property>
+                                <property name="pixel-size">22</property>
+                              </object>
+                            </child>
+                            <style>
+                              <class name="circular"/>
+                              <class name="remote-key-flat"/>
+                            </style>
+                            <signal name="clicked" handler="on_replay_clicked"/>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkButton" id="rewind_button">
+                            <property name="tooltip-text" translatable="yes">Rewind</property>
+                            <property name="width-request">52</property>
+                            <property name="height-request">52</property>
+                            <child>
+                              <object class="GtkImage">
+                                <property name="icon-name">media-seek-backward-symbolic</property>
+                                <property name="pixel-size">22</property>
+                              </object>
+                            </child>
+                            <style>
+                              <class name="circular"/>
+                              <class name="remote-key-flat"/>
+                            </style>
+                            <signal name="clicked" handler="on_rewind_clicked"/>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkButton" id="play_pause_button">
+                            <property name="tooltip-text" translatable="yes">Play / Pause</property>
+                            <property name="width-request">52</property>
+                            <property name="height-request">52</property>
+                            <child>
+                              <object class="GtkImage">
+                                <property name="icon-name">media-playback-start-symbolic</property>
+                                <property name="pixel-size">22</property>
+                              </object>
+                            </child>
+                            <style>
+                              <class name="circular"/>
+                              <class name="remote-key-flat"/>
+                            </style>
+                            <signal name="clicked" handler="on_play_pause_clicked"/>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkButton" id="fwd_button">
+                            <property name="tooltip-text" translatable="yes">Fast Forward</property>
+                            <property name="width-request">52</property>
+                            <property name="height-request">52</property>
+                            <child>
+                              <object class="GtkImage">
+                                <property name="icon-name">media-seek-forward-symbolic</property>
+                                <property name="pixel-size">22</property>
+                              </object>
+                            </child>
+                            <style>
+                              <class name="circular"/>
+                              <class name="remote-key-flat"/>
+                            </style>
+                            <signal name="clicked" handler="on_fwd_clicked"/>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+
+                    <child>
+                      <object class="GtkSeparator"/>
+                    </child>
+
+                    <!-- ── Channel / Search / Keyboard ────────────── -->
+                    <child>
+                      <object class="GtkBox">
+                        <property name="halign">center</property>
+                        <property name="spacing">8</property>
+                        <child>
+                          <object class="GtkButton" id="ch_up_button">
+                            <property name="tooltip-text" translatable="yes">Channel Up</property>
+                            <property name="width-request">52</property>
+                            <property name="height-request">52</property>
+                            <style>
+                              <class name="circular"/>
+                              <class name="remote-key-flat"/>
+                            </style>
+                            <!-- child label built in Python (icon + "CH" text) -->
+                            <signal name="clicked" handler="on_ch_up_clicked"/>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkButton" id="ch_down_button">
+                            <property name="tooltip-text" translatable="yes">Channel Down</property>
+                            <property name="width-request">52</property>
+                            <property name="height-request">52</property>
+                            <style>
+                              <class name="circular"/>
+                              <class name="remote-key-flat"/>
+                            </style>
+                            <signal name="clicked" handler="on_ch_down_clicked"/>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkButton" id="search_button">
+                            <property name="tooltip-text" translatable="yes">Search</property>
+                            <property name="width-request">52</property>
+                            <property name="height-request">52</property>
+                            <child>
+                              <object class="GtkImage">
+                                <property name="icon-name">system-search-symbolic</property>
+                                <property name="pixel-size">22</property>
+                              </object>
+                            </child>
+                            <style>
+                              <class name="circular"/>
+                              <class name="remote-key-flat"/>
+                            </style>
+                            <signal name="clicked" handler="on_search_clicked"/>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkButton" id="keyboard_button">
+                            <property name="tooltip-text" translatable="yes">On-Screen Keyboard</property>
+                            <property name="width-request">52</property>
+                            <property name="height-request">52</property>
+                            <child>
+                              <object class="GtkImage">
+                                <property name="icon-name">input-keyboard-symbolic</property>
+                                <property name="pixel-size">22</property>
+                              </object>
+                            </child>
+                            <style>
+                              <class name="circular"/>
+                              <class name="remote-key-flat"/>
+                            </style>
+                            <signal name="clicked" handler="on_keyboard_clicked"/>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+
+                    <!-- ── Number pad toggle ──────────────────────── -->
+                    <child>
+                      <object class="GtkToggleButton" id="numpad_toggle">
+                        <property name="halign">center</property>
+                        <property name="tooltip-text" translatable="yes">Show / hide number pad</property>
+                        <child>
+                          <object class="GtkBox">
+                            <property name="spacing">6</property>
+                            <property name="halign">center</property>
+                            <child>
+                              <object class="GtkImage">
+                                <property name="icon-name">input-dialpad-symbolic</property>
+                                <property name="pixel-size">16</property>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkLabel">
+                                <property name="label" translatable="yes">Number Pad</property>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                        <style>
+                          <class name="pill"/>
+                          <class name="flat"/>
+                        </style>
+                        <signal name="toggled" handler="on_numpad_toggled"/>
+                      </object>
+                    </child>
+
+                    <!-- ── Number pad revealer ────────────────────── -->
+                    <child>
+                      <object class="GtkRevealer" id="numpad_revealer">
+                        <property name="transition-type">slide-down</property>
+                        <property name="transition-duration">200</property>
+                        <property name="reveal-child">false</property>
+                        <child>
+                          <object class="GtkFrame">
+                            <style><class name="remote-numpad-frame"/></style>
+                            <child>
+                              <object class="GtkGrid" id="numpad_grid">
+                                <property name="halign">center</property>
+                                <property name="row-spacing">4</property>
+                                <property name="column-spacing">4</property>
+                                <property name="margin-top">8</property>
+                                <property name="margin-bottom">8</property>
+                                <property name="margin-start">8</property>
+                                <property name="margin-end">8</property>
+                                <!-- Digit buttons populated in Python -->
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+
+                  </object><!-- outer_box -->
+                </child>
+              </object><!-- AdwClamp -->
+            </child>
+          </object><!-- inner GtkBox -->
+        </child>
+      </object><!-- GtkScrolledWindow -->
+    </child>
+  </template>
+</interface>

@@ -1,0 +1,12 @@
+_build/
+build/
+.flatpak-builder/
+repo/
+*.pyc
+__pycache__/
+*.egg-info/
+dist/
+.eggs/
+*.swp
+*.swo
+.DS_Store

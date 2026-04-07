@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="land.rob.Clicker" path="/land/rob/Clicker/">
+
+    <key name="last-device" type="s">
+      <default>''</default>
+      <summary>Last connected device</summary>
+      <description>
+        JSON-encoded StreamingDevice that was last connected, or empty string.
+      </description>
+    </key>
+
+    <key name="discovery-timeout" type="i">
+      <default>5</default>
+      <range min="2" max="30"/>
+      <summary>Discovery timeout in seconds</summary>
+    </key>
+
+  </schema>
+</schemalist>

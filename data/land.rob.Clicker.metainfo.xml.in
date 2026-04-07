@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>land.rob.Clicker</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+
+  <name>Clicker</name>
+  <summary>Remote control for streaming devices</summary>
+
+  <description>
+    <p>
+      Clicker is a native GNOME remote control application for streaming
+      devices. It supports Roku, Android TV, Google TV, Amazon Fire TV,
+      and Apple TV.
+    </p>
+    <p>Features:</p>
+    <ul>
+      <li>Automatic device discovery on your local network</li>
+      <li>Full remote control layout including d-pad, media, and volume controls</li>
+      <li>Browse and launch installed channels/apps</li>
+      <li>On-screen keyboard for text input</li>
+      <li>Adaptive layout for phones and desktops</li>
+    </ul>
+  </description>
+
+  <launchable type="desktop-id">land.rob.Clicker.desktop</launchable>
+
+  <url type="homepage">https://github.com/example/clicker</url>
+  <url type="bugtracker">https://github.com/example/clicker/issues</url>
+
+  <provides>
+    <binary>clicker</binary>
+  </provides>
+
+  <releases>
+    <release version="1.0.0" date="2026-04-04">
+      <description>
+        <p>Initial release.</p>
+      </description>
+    </release>
+  </releases>
+
+  <content_rating type="oars-1.1"/>
+
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+  <recommends>
+    <control>keyboard</control>
+    <control>pointing</control>
+    <control>touch</control>
+  </recommends>
+</component>

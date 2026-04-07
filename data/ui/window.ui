@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <template class="ClickerWindow" parent="AdwApplicationWindow">
+    <property name="title" translatable="yes">Clicker</property>
+    <property name="default-width">390</property>
+    <property name="default-height">720</property>
+    <property name="width-request">320</property>
+    <property name="height-request">480</property>
+    <child>
+      <object class="AdwNavigationView" id="nav_view"/>
+    </child>
+  </template>
+</interface>

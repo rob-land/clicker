@@ -1,0 +1,147 @@
+"""
+pages/apps_page.py — ClickerAppsPage
+
+Lazy-loading channel / app browser backed by a BaseClient.
+Roku devices get real icons fetched from the device; others show
+a generic icon.
+"""
+
+from __future__ import annotations
+
+import threading
+from typing import TYPE_CHECKING
+
+from gi.repository import Adw, GLib, GObject, Gtk, Pango
+
+if TYPE_CHECKING:
+    from clicker.devices.base import BaseClient, StreamingApp
+
+
+@Gtk.Template(resource_path='/land/rob/Clicker/ui/apps-page.ui')
+class ClickerAppsPage(Gtk.Box):
+    """Flow-box grid of installed channels / apps."""
+
+    __gtype_name__ = 'ClickerAppsPage'
+
+    spinner_box: Gtk.Box           = Gtk.Template.Child()
+    spinner:     Gtk.Spinner       = Gtk.Template.Child()
+    scroll:      Gtk.ScrolledWindow = Gtk.Template.Child()
+    flow:        Gtk.FlowBox       = Gtk.Template.Child()
+
+    def __init__(self, client: 'BaseClient') -> None:
+        super().__init__()
+        self.client = client
+
+    # ------------------------------------------------------------------ #
+    # Public API
+    # ------------------------------------------------------------------ #
+
+    def load_apps(self) -> None:
+        """Start loading the app list in the background."""
+        threading.Thread(target=self._fetch, daemon=True).start()
+
+    # ------------------------------------------------------------------ #
+    # Template callbacks
+    # ------------------------------------------------------------------ #
+
+    @Gtk.Template.Callback()
+    def on_app_activated(
+        self,
+        _flow: Gtk.FlowBox,
+        child: Gtk.FlowBoxChild,
+    ) -> None:
+        app = child._app
+        threading.Thread(
+            target=self.client.launch_app, args=(app.app_id,), daemon=True
+        ).start()
+
+    # ------------------------------------------------------------------ #
+    # Background fetch
+    # ------------------------------------------------------------------ #
+
+    def _fetch(self) -> None:
+        try:
+            apps = self.client.get_apps()
+            GLib.idle_add(self._populate, apps)
+        except Exception as exc:
+            print(f'App load error: {exc}')
+            GLib.idle_add(self._show_error)
+
+    def _populate(self, apps: list['StreamingApp']) -> None:
+        self.spinner_box.set_visible(False)
+
+        if not apps:
+            status = Adw.StatusPage(
+                title='No Channels Found',
+                description='This device returned no channel list.',
+                icon_name='tv-symbolic',
+                vexpand=True,
+            )
+            self.append(status)
+            return
+
+        self.scroll.set_visible(True)
+        for app in apps:
+            self.flow.append(self._make_child(app))
+
+        # Fetch icons for Roku devices (others show the generic icon)
+        from clicker.devices.roku import RokuClient
+        if isinstance(self.client, RokuClient):
+            threading.Thread(
+                target=self._load_icons,
+                args=(apps,),
+                daemon=True,
+            ).start()
+
+    def _make_child(self, app: 'StreamingApp') -> Gtk.FlowBoxChild:
+        child = Gtk.FlowBoxChild(focusable=True)
+        child._app = app
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        box.set_size_request(88, 100)
+        box.set_halign(Gtk.Align.CENTER)
+        for margin_fn in (
+            box.set_margin_top, box.set_margin_bottom,
+            box.set_margin_start, box.set_margin_end,
+        ):
+            margin_fn(8)
+
+        img = Gtk.Image.new_from_icon_name('application-x-executable-symbolic')
+        img.set_pixel_size(48)
+        img.set_size_request(72, 72)
+        app._img_widget = img  # store for icon update
+
+        lbl = Gtk.Label(label=app.name)
+        lbl.set_max_width_chars(10)
+        lbl.set_ellipsize(Pango.EllipsizeMode.END)
+        lbl.add_css_class('caption')
+        lbl.set_justify(Gtk.Justification.CENTER)
+        lbl.set_wrap(True)
+        lbl.set_lines(2)
+
+        box.append(img)
+        box.append(lbl)
+        child.set_child(box)
+        return child
+
+    def _load_icons(self, apps: list['StreamingApp']) -> None:
+        """Fetch app icons from the Roku device and update the grid."""
+        for app in apps:
+            pixbuf = self.client.get_icon(app)  # type: ignore[attr-defined]
+            if pixbuf:
+                app.pixbuf = pixbuf
+                GLib.idle_add(self._update_icon, app)
+
+    def _update_icon(self, app: 'StreamingApp') -> None:
+        if hasattr(app, '_img_widget') and app.pixbuf:
+            app._img_widget.set_from_pixbuf(app.pixbuf)
+
+    def _show_error(self) -> None:
+        self.spinner_box.set_visible(False)
+        status = Adw.StatusPage(
+            title='Failed to Load Channels',
+            description='Could not reach the device.',
+            icon_name='network-error-symbolic',
+            vexpand=True,
+        )
+        self.append(status)

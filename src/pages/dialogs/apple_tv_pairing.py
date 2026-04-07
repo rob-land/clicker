@@ -1,0 +1,153 @@
+"""
+pages/dialogs/apple_tv_pairing.py — ClickerAppleTVPairingDialog
+
+PIN-based pairing with an Apple TV device via the atvremote CLI tool
+(pyatv).  The dialog walks the user through:
+  1. Starting the atvremote pair sub-process  →  TV shows a PIN
+  2. User enters the PIN  →  pairing completes and credentials are returned
+"""
+
+from __future__ import annotations
+
+import re
+import shutil
+import subprocess
+import threading
+import time
+from typing import Callable
+
+from gi.repository import Adw, GLib, Gtk
+
+from clicker.devices.base import StreamingDevice
+
+
+@Gtk.Template(resource_path='/land/rob/Clicker/ui/apple-tv-pairing-dialog.ui')
+class ClickerAppleTVPairingDialog(Adw.Dialog):
+    """Walks the user through Apple TV pairing via pyatv's atvremote."""
+
+    __gtype_name__ = 'ClickerAppleTVPairingDialog'
+
+    status_label:  Gtk.Label    = Gtk.Template.Child()
+    spinner:       Gtk.Spinner  = Gtk.Template.Child()
+    pin_row:       Adw.EntryRow = Gtk.Template.Child()
+    start_button:  Gtk.Button   = Gtk.Template.Child()
+    submit_button: Gtk.Button   = Gtk.Template.Child()
+
+    def __init__(
+        self,
+        device: StreamingDevice,
+        on_paired: Callable[[dict], None],
+    ) -> None:
+        super().__init__()
+        self.device     = device
+        self._on_paired = on_paired
+        self._proc: subprocess.Popen | None = None
+
+        self.status_label.set_markup(
+            f'Pair <b>Clicker</b> with <b>{device.name}</b>.\n\n'
+            'Click <i>Start Pairing</i> — a PIN will appear on your Apple TV.\n\n'
+            '<small>Requires: <tt>pip install pyatv</tt></small>'
+        )
+
+    # ------------------------------------------------------------------ #
+    # Template callbacks
+    # ------------------------------------------------------------------ #
+
+    @Gtk.Template.Callback()
+    def on_start_clicked(self, _btn: Gtk.Button) -> None:
+        atvremote = shutil.which('atvremote')
+        if not atvremote:
+            self._set_error(
+                'atvremote not found.\n\nInstall:\n<tt>pip install pyatv</tt>'
+            )
+            return
+
+        self.start_button.set_visible(False)
+        self._show_spinner('Starting pairing process\u2026')
+
+        def _start() -> None:
+            try:
+                self._proc = subprocess.Popen(
+                    [atvremote, '--address', self.device.host, 'pair'],
+                    stdin=subprocess.PIPE,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.STDOUT,
+                    text=True,
+                    bufsize=0,
+                )
+                time.sleep(2.0)   # give the TV time to display the PIN
+                GLib.idle_add(self._show_pin_entry)
+            except Exception as exc:
+                GLib.idle_add(self._set_error, str(exc))
+
+        threading.Thread(target=_start, daemon=True).start()
+
+    @Gtk.Template.Callback()
+    def on_submit_clicked(self, _btn: Gtk.Button) -> None:
+        pin = self.pin_row.get_text().strip()
+        if not pin or self._proc is None:
+            return
+
+        self.submit_button.set_sensitive(False)
+        self.pin_row.set_sensitive(False)
+        self._show_spinner('Verifying PIN\u2026')
+
+        proc = self._proc
+
+        def _send() -> None:
+            try:
+                proc.stdin.write(pin + '\n')
+                proc.stdin.flush()
+                proc.stdin.close()
+                output = proc.stdout.read()
+                proc.wait(timeout=20)
+
+                creds: dict = {}
+                for key in ('mrp', 'airplay', 'companion'):
+                    m = re.search(rf'{key}:\s*(\S+)', output, re.IGNORECASE)
+                    if m:
+                        creds[key] = m.group(1)
+
+                if creds:
+                    GLib.idle_add(self._pairing_done, creds)
+                else:
+                    GLib.idle_add(
+                        self._set_error,
+                        'Pairing failed — wrong PIN?\n\n' + output[:300],
+                    )
+            except Exception as exc:
+                GLib.idle_add(self._set_error, str(exc))
+
+        threading.Thread(target=_send, daemon=True).start()
+
+    # ------------------------------------------------------------------ #
+    # State transitions
+    # ------------------------------------------------------------------ #
+
+    def _show_spinner(self, message: str) -> None:
+        self.status_label.set_text(message)
+        self.status_label.set_use_markup(False)
+        self.spinner.set_visible(True)
+        self.spinner.start()
+
+    def _show_pin_entry(self) -> None:
+        self.spinner.stop()
+        self.spinner.set_visible(False)
+        self.status_label.set_text('Enter the PIN shown on your Apple TV:')
+        self.pin_row.set_visible(True)
+        self.submit_button.set_visible(True)
+        self.pin_row.grab_focus()
+
+    def _pairing_done(self, creds: dict) -> None:
+        self._on_paired(creds)
+        self.close()
+
+    def _set_error(self, message: str) -> None:
+        self.spinner.stop()
+        self.spinner.set_visible(False)
+        self.status_label.set_markup(f'<b>Error:</b> {message}')
+        self.start_button.set_visible(True)
+        self.pin_row.set_visible(False)
+        self.pin_row.set_sensitive(True)
+        self.submit_button.set_visible(False)
+        self.submit_button.set_sensitive(True)

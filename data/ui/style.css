@@ -1,0 +1,79 @@
+/* Remote key button styles */
+button.remote-key {
+    background-color: alpha(@card_bg_color, 0.85);
+    border-radius: 50%;
+    border: 1px solid alpha(@borders, 0.4);
+    box-shadow: 0 2px 6px alpha(black, 0.2), inset 0 1px 0 alpha(white, 0.08);
+    transition: all 100ms ease;
+    min-width: 52px;
+    min-height: 52px;
+}
+button.remote-key:hover {
+    background-color: @card_bg_color;
+    box-shadow: 0 3px 10px alpha(black, 0.3);
+}
+button.remote-key:active {
+    box-shadow: 0 1px 3px alpha(black, 0.15), inset 0 2px 4px alpha(black, 0.2);
+    transform: translateY(1px);
+}
+
+button.remote-key-flat {
+    background-color: alpha(@card_bg_color, 0.5);
+    border-radius: 50%;
+    border: 1px solid alpha(@borders, 0.25);
+    transition: all 100ms ease;
+    min-width: 52px;
+    min-height: 52px;
+}
+button.remote-key-flat:hover  { background-color: alpha(@card_bg_color, 0.9); }
+button.remote-key-flat:active { opacity: 0.7; transform: translateY(1px); }
+
+button.remote-key-ok {
+    background-color: @accent_bg_color;
+    color: @accent_fg_color;
+    border-radius: 50%;
+    border: none;
+    box-shadow: 0 3px 12px alpha(@accent_color, 0.5), inset 0 1px 0 alpha(white, 0.15);
+    font-weight: bold;
+    font-size: 1.1em;
+    min-width: 64px;
+    min-height: 64px;
+    transition: all 100ms ease;
+}
+button.remote-key-ok:hover  { box-shadow: 0 5px 18px alpha(@accent_color, 0.6); }
+button.remote-key-ok:active { transform: translateY(1px); }
+
+button.remote-key-danger {
+    background-color: @error_bg_color;
+    color: @error_fg_color;
+    border-radius: 50%;
+    border: none;
+    box-shadow: 0 2px 8px alpha(@error_color, 0.4);
+    min-width: 52px;
+    min-height: 52px;
+    transition: all 100ms ease;
+}
+button.remote-key-danger:hover  { box-shadow: 0 4px 14px alpha(@error_color, 0.55); }
+button.remote-key-danger:active { transform: translateY(1px); }
+
+button.remote-key-num {
+    background-color: alpha(@card_bg_color, 0.6);
+    border: 1px solid alpha(@borders, 0.3);
+    border-radius: 8px;
+    font-size: 1.1em;
+    font-weight: 500;
+    min-width: 56px;
+    min-height: 42px;
+    transition: all 80ms ease;
+}
+button.remote-key-num:hover  { background-color: @card_bg_color; }
+button.remote-key-num:active { opacity: 0.7; transform: scale(0.96); }
+
+.remote-numpad-frame {
+    border-radius: 12px;
+    background-color: alpha(@card_bg_color, 0.3);
+}
+
+flowboxchild { border-radius: 12px; transition: background-color 100ms ease; }
+flowboxchild:hover  { background-color: alpha(@accent_bg_color, 0.1); }
+flowboxchild:active { background-color: alpha(@accent_bg_color, 0.2); }

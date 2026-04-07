@@ -1,0 +1,215 @@
+"""
+window.py — ClickerWindow, the application's main AdwApplicationWindow.
+"""
+
+import json
+import threading
+from typing import Optional
+
+from gi.repository import Adw, Gio, GLib, Gtk
+
+from clicker.const import APP_ID, APP_NAME
+from clicker.devices import DeviceProtocol, StreamingDevice, make_client
+from clicker.devices.android_tv import AndroidTVClient
+from clicker.devices.apple_tv import AppleTVClient
+
+
+def _show_alert(parent: Gtk.Widget, title: str, body: str) -> None:
+    dialog = Adw.AlertDialog(heading=title, body=body)
+    dialog.add_response('ok', 'OK')
+    dialog.present(parent)
+
+
+@Gtk.Template(resource_path='/land/rob/Clicker/ui/window.ui')
+class ClickerWindow(Adw.ApplicationWindow):
+    __gtype_name__ = 'ClickerWindow'
+
+    nav_view: Adw.NavigationView = Gtk.Template.Child()
+
+    def __init__(self, **kwargs) -> None:
+        super().__init__(**kwargs)
+        self._client = None
+        self._apps_loaded = False
+        self._settings = Gio.Settings(schema_id=APP_ID)
+        self._setup_css()
+        self._setup_actions()
+        self._push_discovery_page()
+        self._restore_last_device()
+
+    def _setup_css(self) -> None:
+        provider = Gtk.CssProvider()
+        provider.load_from_resource('/land/rob/Clicker/ui/style.css')
+        Gtk.StyleContext.add_provider_for_display(
+            self.get_display(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
+        )
+
+    def _setup_actions(self) -> None:
+        for name, handler in [('change-device', self._on_change_device),
+                               ('about',         self._on_about)]:
+            action = Gio.SimpleAction.new(name, None)
+            action.connect('activate', handler)
+            self.add_action(action)
+
+    # ------------------------------------------------------------------
+    # Discovery page
+    # ------------------------------------------------------------------
+
+    def _push_discovery_page(self) -> None:
+        from clicker.pages.discovery_page import ClickerDiscoveryPage
+        self._discovery_page = ClickerDiscoveryPage()
+        self._discovery_page.connect('device-selected', self._on_device_selected)
+
+        toolbar_view = Adw.ToolbarView()
+        header = Adw.HeaderBar()
+        header.set_show_back_button(False)
+        toolbar_view.add_top_bar(header)
+        toolbar_view.set_content(self._discovery_page)
+
+        page = Adw.NavigationPage(title=APP_NAME, tag='discovery')
+        page.set_child(toolbar_view)
+        self.nav_view.push(page)
+
+    def _restore_last_device(self) -> None:
+        raw = self._settings.get_string('last-device')
+        if not raw:
+            self._discovery_page.start_discovery()
+            return
+        try:
+            dev = StreamingDevice.from_dict(json.loads(raw))
+            self._connect_to_device(dev)
+        except Exception:
+            self._discovery_page.start_discovery()
+
+    def _on_device_selected(self, _page, device: StreamingDevice) -> None:
+        self._connect_to_device(device)
+
+    # ------------------------------------------------------------------
+    # Device connection
+    # ------------------------------------------------------------------
+
+    def _connect_to_device(self, device: StreamingDevice) -> None:
+        client = make_client(device)
+
+        if device.protocol == DeviceProtocol.ANDROID_TV:
+            if not client.library_available:
+                _show_alert(self, 'androidtvremote2 Not Found',
+                            'Install it with:\n  pip install androidtvremote2')
+                return
+            if not client.is_paired:
+                self._show_androidtv_pairing(device)
+                return
+            def _connect():
+                try:
+                    client.connect_sync()
+                except Exception as exc:
+                    try:
+                        from androidtvremote2 import InvalidAuth
+                        if isinstance(exc, InvalidAuth):
+                            GLib.idle_add(self._show_androidtv_pairing, device)
+                            return
+                    except ImportError:
+                        pass
+                    print(f'AndroidTV connect error: {exc}')
+            threading.Thread(target=_connect, daemon=True).start()
+
+        if device.protocol == DeviceProtocol.APPLE_TV:
+            import shutil
+            if not shutil.which('atvremote'):
+                _show_alert(self, 'pyatv Not Found',
+                            'Install it with:\n  pip install pyatv')
+                return
+            if not client.is_paired:
+                self._show_appletv_pairing(device)
+                return
+
+        self._client = client
+        self._settings.set_string('last-device', json.dumps(device.to_dict()))
+        self._push_remote_page(device)
+
+    def _show_androidtv_pairing(self, device: StreamingDevice) -> None:
+        from clicker.pages.dialogs.android_tv_pairing import ClickerAndroidTVPairingDialog
+        def on_paired():
+            self._connect_to_device(device)
+        dlg = ClickerAndroidTVPairingDialog(device, on_paired)
+        dlg.present(self)
+
+    def _show_appletv_pairing(self, device: StreamingDevice) -> None:
+        from clicker.pages.dialogs.apple_tv_pairing import ClickerAppleTVPairingDialog
+        def on_paired(creds: dict):
+            device.extra['credentials'] = creds
+            self._settings.set_string('last-device', json.dumps(device.to_dict()))
+            self._connect_to_device(device)
+        dlg = ClickerAppleTVPairingDialog(device, on_paired)
+        dlg.present(self)
+
+    # ------------------------------------------------------------------
+    # Remote page
+    # ------------------------------------------------------------------
+
+    def _push_remote_page(self, device: StreamingDevice) -> None:
+        from clicker.pages.remote_page import ClickerRemotePage
+        from clicker.pages.apps_page import ClickerAppsPage
+
+        self._apps_loaded = False
+        stack = Adw.ViewStack()
+        self._view_stack  = stack
+        self._apps_widget = ClickerAppsPage(self._client)
+
+        stack.add_titled_with_icon(ClickerRemotePage(self._client), 'remote',   'Remote',   'input-gaming-symbolic')
+        stack.add_titled_with_icon(self._apps_widget,               'channels', 'Channels', 'tv-symbolic')
+        stack.connect('notify::visible-child-name', self._on_tab_changed)
+
+        header = Adw.HeaderBar()
+        header.set_show_back_button(False)
+
+        title_widget = Adw.ViewSwitcherTitle()
+        title_widget.set_stack(stack)
+        title_widget.set_title(device.name)
+        header.set_title_widget(title_widget)
+
+        menu = Gio.Menu()
+        menu.append('Change Device', 'win.change-device')
+        menu.append('About Clicker', 'win.about')
+        header.pack_end(Gtk.MenuButton(icon_name='open-menu-symbolic', menu_model=menu))
+
+        bar = Adw.ViewSwitcherBar()
+        bar.set_stack(stack)
+        bar.set_reveal(True)
+
+        toolbar_view = Adw.ToolbarView()
+        toolbar_view.add_top_bar(header)
+        toolbar_view.set_content(stack)
+        toolbar_view.add_bottom_bar(bar)
+
+        page = Adw.NavigationPage(title=device.name, tag='remote')
+        page.set_child(toolbar_view)
+        self.nav_view.push(page)
+
+    def _on_tab_changed(self, stack: Adw.ViewStack, _param) -> None:
+        if stack.get_visible_child_name() == 'channels' and not self._apps_loaded:
+            self._apps_loaded = True
+            self._apps_widget.load_apps()
+
+    # ------------------------------------------------------------------
+    # Actions
+    # ------------------------------------------------------------------
+
+    def _on_change_device(self, *_) -> None:
+        if isinstance(self._client, AndroidTVClient):
+            self._client.disconnect()
+        self._client = None
+        self._settings.set_string('last-device', '')
+        stack = self.nav_view.get_navigation_stack()
+        while stack.get_n_items() > 1:
+            self.nav_view.pop()
+        self._discovery_page.start_discovery()
+
+    def _on_about(self, *_) -> None:
+        Adw.AboutDialog(
+            application_name=APP_NAME,
+            version='1.0.0',
+            developer_name='Rob',
+            license_type=Gtk.License.GPL_3_0,
+            comments='Remote control for Roku, Android TV, Google TV, and Apple TV.',
+            application_icon='land.rob.Clicker',
+        ).present(self)

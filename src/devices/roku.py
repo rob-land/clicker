@@ -1,0 +1,124 @@
+"""
+devices/roku.py — Roku External Control Protocol (ECP) client.
+Communicates over plain HTTP on port 8060; no pairing required.
+"""
+
+from __future__ import annotations
+
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from typing import Optional
+
+from gi.repository import GdkPixbuf
+
+from clicker.devices.base import BaseClient, StreamingApp, StreamingDevice
+
+
+class RokuClient(BaseClient):
+    """Controls a Roku device via the ECP HTTP API."""
+
+    KEYMAP: dict[str, str] = {
+        'up':             'Up',
+        'down':           'Down',
+        'left':           'Left',
+        'right':          'Right',
+        'select':         'Select',
+        'back':           'Back',
+        'home':           'Home',
+        'options':        'Info',
+        'play_pause':     'Play',
+        'rewind':         'Rev',
+        'fast_forward':   'Fwd',
+        'instant_replay': 'InstantReplay',
+        'volume_up':      'VolumeUp',
+        'volume_down':    'VolumeDown',
+        'mute':           'VolumeMute',
+        'channel_up':     'ChannelUp',
+        'channel_down':   'ChannelDown',
+        'search':         'Search',
+        'power':          'Power',
+    }
+
+    @property
+    def _base(self) -> str:
+        return f'http://{self.device.host}:{self.device.effective_port()}'
+
+    def _get(self, path: str, timeout: float = 4.0) -> bytes:
+        req = urllib.request.Request(
+            self._base + path, headers={'Accept': '*/*'}
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.read()
+
+    def _post(self, path: str, data: bytes = b'', timeout: float = 4.0) -> bytes:
+        req = urllib.request.Request(
+            self._base + path, data=data, method='POST'
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.read()
+
+    # ------------------------------------------------------------------ #
+    # BaseClient interface
+    # ------------------------------------------------------------------ #
+
+    def keypress(self, action: str) -> None:
+        try:
+            if action.startswith('digit_'):
+                self._post(f'/keypress/Lit_{action[6:]}')
+            elif action.startswith('text_'):
+                for ch in urllib.parse.unquote(action[5:]):
+                    self._post(f'/keypress/Lit_{urllib.parse.quote(ch, safe="")}')
+            else:
+                key = self.KEYMAP.get(action)
+                if key:
+                    self._post(f'/keypress/{key}')
+        except Exception as exc:
+            print(f'Roku keypress error ({action}): {exc}')
+
+    def get_apps(self) -> list[StreamingApp]:
+        root = ET.fromstring(self._get('/query/apps'))
+        apps = [
+            StreamingApp(
+                app_id=el.get('id', ''),
+                name=el.text or '',
+                version=el.get('version', ''),
+            )
+            for el in root.findall('app')
+        ]
+        return sorted(apps, key=lambda a: a.name.lower())
+
+    def launch_app(self, app_id: str) -> None:
+        try:
+            self._post(f'/launch/{app_id}')
+        except Exception as exc:
+            print(f'Roku launch error: {exc}')
+
+    def ping(self) -> bool:
+        try:
+            self._get('/query/device-info', timeout=2.0)
+            return True
+        except Exception:
+            return False
+
+    # ------------------------------------------------------------------ #
+    # Roku-specific extras
+    # ------------------------------------------------------------------ #
+
+    def get_device_info(self) -> dict[str, str]:
+        try:
+            root = ET.fromstring(self._get('/query/device-info'))
+            return {child.tag: (child.text or '') for child in root}
+        except Exception:
+            return {}
+
+    def get_icon(self, app: StreamingApp) -> Optional[GdkPixbuf.Pixbuf]:
+        try:
+            raw = self._get(f'/query/icon/{app.app_id}', timeout=6.0)
+            loader = GdkPixbuf.PixbufLoader()
+            loader.write(raw)
+            loader.close()
+            pb = loader.get_pixbuf()
+            return pb.scale_simple(72, 72, GdkPixbuf.InterpType.BILINEAR) if pb else None
+        except Exception:
+            return None

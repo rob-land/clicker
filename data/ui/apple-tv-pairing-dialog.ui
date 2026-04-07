@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <template class="ClickerAppleTVPairingDialog" parent="AdwDialog">
+    <property name="title" translatable="yes">Pair with Apple TV</property>
+    <property name="content-width">360</property>
+    <child>
+      <object class="AdwToolbarView">
+        <child type="top">
+          <object class="AdwHeaderBar"/>
+        </child>
+        <property name="content">
+          <object class="GtkBox">
+            <property name="orientation">vertical</property>
+            <property name="spacing">16</property>
+            <property name="margin-top">24</property>
+            <property name="margin-bottom">24</property>
+            <property name="margin-start">24</property>
+            <property name="margin-end">24</property>
+
+            <child>
+              <object class="GtkLabel" id="status_label">
+                <property name="wrap">true</property>
+                <property name="use-markup">true</property>
+                <property name="justify">center</property>
+              </object>
+            </child>
+
+            <child>
+              <object class="GtkSpinner" id="spinner">
+                <property name="width-request">36</property>
+                <property name="height-request">36</property>
+                <property name="halign">center</property>
+                <property name="visible">false</property>
+              </object>
+            </child>
+
+            <child>
+              <object class="AdwEntryRow" id="pin_row">
+                <property name="title" translatable="yes">PIN shown on Apple TV</property>
+                <property name="input-purpose">digits</property>
+                <property name="visible">false</property>
+                <signal name="entry-activated" handler="on_submit_clicked"/>
+              </object>
+            </child>
+
+            <child>
+              <object class="GtkButton" id="start_button">
+                <property name="label" translatable="yes">Start Pairing</property>
+                <property name="halign">center</property>
+                <style>
+                  <class name="suggested-action"/>
+                  <class name="pill"/>
+                </style>
+                <signal name="clicked" handler="on_start_clicked"/>
+              </object>
+            </child>
+
+            <child>
+              <object class="GtkButton" id="submit_button">
+                <property name="label" translatable="yes">Complete Pairing</property>
+                <property name="halign">center</property>
+                <property name="visible">false</property>
+                <style>
+                  <class name="suggested-action"/>
+                  <class name="pill"/>
+                </style>
+                <signal name="clicked" handler="on_submit_clicked"/>
+              </object>
+            </child>
+
+          </object>
+        </property>
+      </object>
+    </child>
+  </template>
+</interface>

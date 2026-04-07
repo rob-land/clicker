@@ -1,0 +1,15 @@
+data/land.rob.Clicker.desktop.in
+data/land.rob.Clicker.metainfo.xml.in
+data/ui/window.ui
+data/ui/discovery-page.ui
+data/ui/remote-page.ui
+data/ui/apps-page.ui
+data/ui/android-tv-pairing-dialog.ui
+data/ui/apple-tv-pairing-dialog.ui
+src/application.py
+src/window.py
+src/pages/discovery_page.py
+src/pages/remote_page.py
+src/pages/apps_page.py
+src/pages/dialogs/android_tv_pairing.py
+src/pages/dialogs/apple_tv_pairing.py
