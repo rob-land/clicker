@@ -39,6 +39,30 @@ _ABI_PREFERENCE = [
 ]
 
 
+def _compatible_with_cp313(filename):
+    """Return True if the wheel is usable by CPython 3.13."""
+    # Strip .whl and split into (name, version, python, abi, platform) tags.
+    stem = filename[:-4]  # remove .whl
+    parts = stem.split("-")
+    if len(parts) < 5:
+        return False
+    python_tag, abi_tag = parts[2], parts[3]
+    # Pure-Python wheel (py3-none or py2.py3-none) — always compatible.
+    if abi_tag == "none":
+        return True
+    # Stable ABI (abi3) — compatible if the python tag version <= 3.13.
+    if abi_tag == "abi3":
+        m = re.match(r"cp3(\d+)$", python_tag)
+        if m and int(m.group(1)) <= 13:
+            return True
+        return False
+    # CPython 3.13 exact — compatible.
+    if python_tag == "cp313" and abi_tag == "cp313":
+        return True
+    # Anything else (PyPy, other CPython versions, etc.) — incompatible.
+    return False
+
+
 def pypi_wheels_for(name, version, arch):
     url = f"https://pypi.org/pypi/{name}/{version}/json"
     try:
@@ -48,7 +72,10 @@ def pypi_wheels_for(name, version, arch):
         print(f"    WARNING: could not query PyPI for {name} {version}: {exc}")
         return []
     wheels = [u for u in data.get("urls", [])
-              if u["filename"].endswith(".whl") and arch in u["filename"]]
+              if u["filename"].endswith(".whl")
+              and arch in u["filename"]
+              and "linux" in u["filename"]
+              and _compatible_with_cp313(u["filename"])]
     def rank(w):
         fn = w["filename"]
         for i, tag in enumerate(_ABI_PREFERENCE):
