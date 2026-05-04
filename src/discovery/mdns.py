@@ -7,7 +7,9 @@ Service types:
   _androidtvremote2._tcp  Android TV / Google TV (v2 protocol)
   _androidtvremote._tcp   Android TV legacy v1 (older devices, e.g. Shield)
   _nv_shield_remote._tcp  NVIDIA Shield (older firmware)
-  _mediaremotetv._tcp     Apple TV (Media Remote TV protocol)
+  _mediaremotetv._tcp     Apple TV 4 era (MediaRemote protocol)
+  _companion-link._tcp    Apple TV modern (tvOS 15+ Companion protocol)
+  _appletv-v2._tcp        Apple TV 2nd/3rd gen (DMAP/Home Sharing)
 """
 
 from __future__ import annotations
@@ -25,6 +27,8 @@ _SERVICES: list[tuple[str, DeviceProtocol]] = [
     ('_androidtvremote._tcp.local.',  DeviceProtocol.ANDROID_TV),
     ('_nv_shield_remote._tcp.local.', DeviceProtocol.ANDROID_TV),
     ('_mediaremotetv._tcp.local.',    DeviceProtocol.APPLE_TV),
+    ('_companion-link._tcp.local.',   DeviceProtocol.APPLE_TV),
+    ('_appletv-v2._tcp.local.',       DeviceProtocol.APPLE_TV),
 ]
 
 
