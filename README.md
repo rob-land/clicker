@@ -256,6 +256,39 @@ flatpak run land.rob.Clicker
 Alternatively, open the `.flatpak` file in a file manager or GNOME Software
 and it will prompt to install.
 
+#### Note: postmarketOS firewall
+
+Discovery uses mDNS (UDP/5353) and SSDP (UDP/1900). On stock postmarketOS
+the default `nftables` ruleset has `policy drop` on the input chain and
+no allowance for either, so device discovery returns nothing. Add the
+following drop-ins (tested on postmarketOS edge):
+
+```sh
+# Allow inbound mDNS (Apple TV, Android TV / Google TV)
+sudo tee /etc/nftables.d/60_mdns.nft >/dev/null <<'EOF'
+table inet filter {
+    chain input {
+        iifname "wlan*" udp dport 5353 accept comment "mDNS"
+    }
+}
+EOF
+
+# Allow SSDP unicast replies (Roku discovery)
+sudo tee /etc/nftables.d/61_ssdp.nft >/dev/null <<'EOF'
+table inet filter {
+    chain input {
+        iifname "wlan*" udp sport 1900 accept comment "SSDP responses"
+    }
+}
+EOF
+
+sudo nft -f /etc/nftables.nft
+```
+
+The SSDP rule keys on `sport 1900` because Roku's M-SEARCH replies are
+unicast back to the client's ephemeral port and therefore aren't tracked
+by conntrack as related to the original multicast query.
+
 ---
 
 ## Debugging
