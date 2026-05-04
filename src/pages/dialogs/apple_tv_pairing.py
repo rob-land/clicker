@@ -21,6 +21,23 @@ from gi.repository import Adw, GLib, Gtk
 from clicker.devices.base import StreamingDevice
 
 
+# pyatv 0.17 prints success as:
+#   Pairing seems to have succeeded, yey!
+#   You may now use these credentials:
+#   <colon-separated hex blob>
+# Older versions used "<protocol>: <blob>". Match either.
+_SUCCESS_RE = re.compile(r'Pairing seems to have succeeded', re.IGNORECASE)
+_CRED_BLOB_RE = re.compile(r'\b([0-9a-fA-F]{32,}(?::[0-9a-fA-F]+)+)\b')
+
+
+def _extract_credential(output: str) -> str:
+    """Return the pyatv credential blob from `atvremote pair` stdout, or ''."""
+    if not _SUCCESS_RE.search(output):
+        return ''
+    m = _CRED_BLOB_RE.search(output)
+    return m.group(1) if m else ''
+
+
 @Gtk.Template(resource_path='/land/rob/Clicker/ui/apple-tv-pairing-dialog.ui')
 class ClickerAppleTVPairingDialog(Adw.Dialog):
     """Walks the user through Apple TV pairing via pyatv's atvremote."""
@@ -43,6 +60,7 @@ class ClickerAppleTVPairingDialog(Adw.Dialog):
         self.device     = device
         self._on_paired = on_paired
         self._proc: subprocess.Popen | None = None
+        self._atv_proto = device.extra.get('atv_protocol', 'companion')
 
         self.status_label.set_markup(
             f'Pair <b>Clicker</b> with <b>{device.name}</b>.\n\n'
@@ -68,7 +86,7 @@ class ClickerAppleTVPairingDialog(Adw.Dialog):
             )
             return
 
-        atv_proto  = self.device.extra.get('atv_protocol', 'companion')
+        atv_proto  = self._atv_proto
         identifier = self.device.extra.get('identifier', '')
 
         # DMAP (2nd/3rd gen Apple TV via Home Sharing) doesn't use PIN
@@ -129,6 +147,8 @@ class ClickerAppleTVPairingDialog(Adw.Dialog):
 
         proc = self._proc
 
+        atv_proto = self._atv_proto
+
         def _send() -> None:
             try:
                 proc.stdin.write(pin + '\n')
@@ -137,18 +157,13 @@ class ClickerAppleTVPairingDialog(Adw.Dialog):
                 output = proc.stdout.read()
                 proc.wait(timeout=20)
 
-                creds: dict = {}
-                for key in ('mrp', 'airplay', 'companion'):
-                    m = re.search(rf'{key}:\s*(\S+)', output, re.IGNORECASE)
-                    if m:
-                        creds[key] = m.group(1)
-
-                if creds:
-                    GLib.idle_add(self._pairing_done, creds)
+                cred = _extract_credential(output)
+                if cred:
+                    GLib.idle_add(self._pairing_done, {atv_proto: cred})
                 else:
                     GLib.idle_add(
                         self._set_error,
-                        'Pairing failed — wrong PIN?\n\n' + output[:300],
+                        'Pairing failed — wrong PIN?',
                     )
             except Exception as exc:
                 GLib.idle_add(self._set_error, str(exc))
