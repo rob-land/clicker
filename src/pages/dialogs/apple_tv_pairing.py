@@ -68,13 +68,42 @@ class ClickerAppleTVPairingDialog(Adw.Dialog):
             )
             return
 
+        atv_proto  = self.device.extra.get('atv_protocol', 'companion')
+        identifier = self.device.extra.get('identifier', '')
+
+        # DMAP (2nd/3rd gen Apple TV via Home Sharing) doesn't use PIN
+        # pairing \u2014 it requires an Apple ID Home Sharing username and
+        # password, which the dialog doesn't collect. Surface that
+        # rather than starting a process that will silently do nothing.
+        if atv_proto == 'dmap':
+            self._set_error(
+                'This Apple TV uses Home Sharing, which Clicker '
+                "doesn't support. Use a 4th-gen or newer Apple TV."
+            )
+            return
+
+        if not identifier:
+            self._set_error(
+                'Could not determine this Apple TV\u2019s identifier from '
+                'mDNS. Try rediscovering it.'
+            )
+            return
+
+        cmd = [
+            atvremote,
+            '--id', identifier,
+            '--address', self.device.host,
+            '--protocol', atv_proto,
+            'pair',
+        ]
+
         self.start_button.set_visible(False)
         self._show_spinner('Starting pairing process\u2026')
 
         def _start() -> None:
             try:
                 self._proc = subprocess.Popen(
-                    [atvremote, '--address', self.device.host, 'pair'],
+                    cmd,
                     stdin=subprocess.PIPE,
                     stdout=subprocess.PIPE,
                     stderr=subprocess.STDOUT,
