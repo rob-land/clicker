@@ -7,7 +7,6 @@
     <child>
       <object class="AdwStatusPage" id="status_page">
         <property name="vexpand">true</property>
-        <property name="icon-name">network-wireless-acquiring-symbolic</property>
         <property name="title" translatable="yes">Searching for Devices</property>
         <property name="description" translatable="yes">Make sure your device is on the same Wi-Fi network.</property>
         <child>

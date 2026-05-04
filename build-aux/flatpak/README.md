@@ -12,16 +12,16 @@ pip install --user flatpak-pip-generator requirements-parser
 
 Note: pip installs the binary as `flatpak_pip_generator` (underscores).
 
-### Install the GNOME 49 runtime and SDK
+### Install the GNOME 50 runtime and SDK
 
 For x86_64 (local install/testing):
 ```sh
-flatpak install flathub org.gnome.Platform//49 org.gnome.Sdk//49
+flatpak install flathub org.gnome.Platform//50 org.gnome.Sdk//50
 ```
 
 For aarch64 (phone/ARM target, building on x86_64):
 ```sh
-flatpak install flathub org.gnome.Platform/aarch64/49 org.gnome.Sdk/aarch64/49
+flatpak install flathub org.gnome.Platform/aarch64/50 org.gnome.Sdk/aarch64/50
 ```
 
 ### Generate python3-deps.json
@@ -31,7 +31,7 @@ flatpak install flathub org.gnome.Platform/aarch64/49 org.gnome.Sdk/aarch64/49
 For x86_64:
 ```sh
 ~/.local/bin/flatpak_pip_generator \
-  --runtime='org.gnome.Sdk//49' \
+  --runtime='org.gnome.Sdk//50' \
   --requirements-file=requirements.txt \
   --output python3-deps
 ```
@@ -39,7 +39,7 @@ For x86_64:
 For aarch64 (cross-build for phone):
 ```sh
 ~/.local/bin/flatpak_pip_generator \
-  --runtime='org.gnome.Sdk/aarch64/49' \
+  --runtime='org.gnome.Sdk/aarch64/50' \
   --requirements-file=requirements.txt \
   --output python3-deps
 ```
@@ -121,7 +121,7 @@ scp clicker-aarch64.flatpak user@phone-ip:~/
 On the phone:
 ```sh
 # Ensure the runtime is present
-flatpak install flathub org.gnome.Platform/aarch64/49
+flatpak install flathub org.gnome.Platform/aarch64/50
 
 # Install the bundle
 flatpak install --user ~/clicker-aarch64.flatpak

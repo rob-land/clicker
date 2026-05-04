@@ -11,6 +11,7 @@ import re
 import shutil
 import subprocess
 
+from clicker import debug
 from clicker.devices.base import BaseClient, StreamingApp, StreamingDevice
 
 
@@ -73,7 +74,7 @@ class AppleTVClient(BaseClient):
             try:
                 subprocess.run(self._build_cmd(cmd_name), capture_output=True, timeout=6)
             except Exception as exc:
-                print(f'atvremote error ({action}): {exc}')
+                debug.exception(f'apple_tv: keypress error ({action})', exc)
 
     def get_apps(self) -> list[StreamingApp]:
         if not self._atvremote or not self.is_paired:
@@ -102,4 +103,4 @@ class AppleTVClient(BaseClient):
         try:
             subprocess.run(self._build_cmd('launch_app', app_id), capture_output=True, timeout=10)
         except Exception as exc:
-            print(f'atvremote launch error: {exc}')
+            debug.exception('apple_tv: launch error', exc)

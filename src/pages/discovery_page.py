@@ -4,7 +4,7 @@ pages/discovery_page.py — ClickerDiscoveryPage
 
 from __future__ import annotations
 
-from gi.repository import Adw, GLib, GObject, Gtk
+from gi.repository import Adw, GObject, Gtk
 
 from clicker.devices.base import (
     PROTOCOL_ICONS,
@@ -79,22 +79,16 @@ class ClickerDiscoveryPage(Gtk.Box):
         self._setup_manual_row()
 
     def _setup_manual_row(self) -> None:
-        self._ip_row = Adw.EntryRow(title='IP Address')
-        self._ip_row.connect('entry-activated', self._on_manual_add)
-
         proto_model = Gtk.StringList()
         for p in self._proto_list:
             proto_model.append(PROTOCOL_LABELS[p])
-        self._proto_drop = Gtk.DropDown(model=proto_model)
-        self._proto_drop.set_valign(Gtk.Align.CENTER)
+        self._proto_row = Adw.ComboRow(title='Protocol', model=proto_model)
+        self.manual_group.add(self._proto_row)
 
-        add_btn = Gtk.Button(icon_name='list-add-symbolic')
-        add_btn.set_valign(Gtk.Align.CENTER)
-        add_btn.add_css_class('flat')
-        add_btn.connect('clicked', self._on_manual_add)
-
-        self._ip_row.add_suffix(self._proto_drop)
-        self._ip_row.add_suffix(add_btn)
+        self._ip_row = Adw.EntryRow(title='IP Address')
+        self._ip_row.set_show_apply_button(True)
+        self._ip_row.connect('apply',            self._on_manual_add)
+        self._ip_row.connect('entry-activated',  self._on_manual_add)
         self.manual_group.add(self._ip_row)
 
     def start_discovery(self) -> None:
@@ -107,10 +101,10 @@ class ClickerDiscoveryPage(Gtk.Box):
         self.retry_button.set_visible(False)
         self.manual_group.set_visible(False)
         self.manual_clamp.set_visible(False)
+        self.status_page.set_icon_name(None)
         self.status_page.set_title('Searching for Devices')
         self.status_page.set_description(
-            'Looking for Roku, Android TV, Google TV, and Apple TV.\n'
-            'Requires: pip install zeroconf'
+            'Looking for Roku, Android TV, Google TV, and Apple TV.'
         )
         discover_all(callback=self._on_result)
 
@@ -135,14 +129,15 @@ class ClickerDiscoveryPage(Gtk.Box):
             self.manual_group.set_visible(True)
             self.manual_clamp.set_visible(True)
             if self._devices:
+                self.status_page.set_icon_name('network-wireless-symbolic')
                 self.status_page.set_title('Select Your Device')
                 self.status_page.set_description('Tap a device to connect.')
             else:
+                self.status_page.set_icon_name('system-search-symbolic')
                 self.status_page.set_title('No Devices Found')
                 self.status_page.set_description(
-                    'Make sure your device is on the same Wi-Fi network.\n\n'
-                    'Install discovery support:\n  pip install zeroconf\n\n'
-                    'Or add a device manually below.'
+                    'Make sure your device is on the same Wi-Fi network, '
+                    'or add a device manually below.'
                 )
         return False
 
@@ -154,5 +149,5 @@ class ClickerDiscoveryPage(Gtk.Box):
         if not ip:
             return
         self._ip_row.set_text('')
-        protocol = self._proto_list[self._proto_drop.get_selected()]
+        protocol = self._proto_list[self._proto_row.get_selected()]
         self.emit('device-selected', StreamingDevice(name=ip, host=ip, protocol=protocol))

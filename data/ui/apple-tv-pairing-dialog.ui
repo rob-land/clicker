@@ -6,7 +6,35 @@
     <child>
       <object class="AdwToolbarView">
         <child type="top">
-          <object class="AdwHeaderBar"/>
+          <object class="AdwHeaderBar">
+            <property name="show-start-title-buttons">false</property>
+            <property name="show-end-title-buttons">false</property>
+            <child type="start">
+              <object class="GtkButton" id="cancel_button">
+                <property name="label" translatable="yes">Cancel</property>
+                <signal name="clicked" handler="on_cancel_clicked"/>
+              </object>
+            </child>
+            <child type="end">
+              <object class="GtkButton" id="start_button">
+                <property name="label" translatable="yes">Pair</property>
+                <style>
+                  <class name="suggested-action"/>
+                </style>
+                <signal name="clicked" handler="on_start_clicked"/>
+              </object>
+            </child>
+            <child type="end">
+              <object class="GtkButton" id="submit_button">
+                <property name="label" translatable="yes">Submit</property>
+                <property name="visible">false</property>
+                <style>
+                  <class name="suggested-action"/>
+                </style>
+                <signal name="clicked" handler="on_submit_clicked"/>
+              </object>
+            </child>
+          </object>
         </child>
         <property name="content">
           <object class="GtkBox">
@@ -40,31 +68,6 @@
                 <property name="input-purpose">digits</property>
                 <property name="visible">false</property>
                 <signal name="entry-activated" handler="on_submit_clicked"/>
-              </object>
-            </child>
-
-            <child>
-              <object class="GtkButton" id="start_button">
-                <property name="label" translatable="yes">Start Pairing</property>
-                <property name="halign">center</property>
-                <style>
-                  <class name="suggested-action"/>
-                  <class name="pill"/>
-                </style>
-                <signal name="clicked" handler="on_start_clicked"/>
-              </object>
-            </child>
-
-            <child>
-              <object class="GtkButton" id="submit_button">
-                <property name="label" translatable="yes">Complete Pairing</property>
-                <property name="halign">center</property>
-                <property name="visible">false</property>
-                <style>
-                  <class name="suggested-action"/>
-                  <class name="pill"/>
-                </style>
-                <signal name="clicked" handler="on_submit_clicked"/>
               </object>
             </child>
 

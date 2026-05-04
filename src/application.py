@@ -18,6 +18,13 @@ class ClickerApp(Adw.Application):
         GLib.set_application_name(APP_NAME)
         self.connect('activate', self._on_activate)
 
+        self.set_accels_for_action('win.show-help-overlay', ['<Control>question'])
+        self.set_accels_for_action('app.quit',              ['<Control>q'])
+
+        quit_action = Gio.SimpleAction.new('quit', None)
+        quit_action.connect('activate', lambda *_: self.quit())
+        self.add_action(quit_action)
+
     # ------------------------------------------------------------------
     def _on_activate(self, app: 'ClickerApp') -> None:
         win = self.get_active_window()

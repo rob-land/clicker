@@ -52,7 +52,7 @@ install_data(
   install_dir: get_option('datadir') / 'icons' / 'hicolor' / 'symbolic' / 'apps',
 )
 
-# GResource bundle (UI files + CSS)
+# GResource bundle (UI files)
 gresource = gnome.compile_resources(
   application_id,
   application_id + '.gresource.xml',

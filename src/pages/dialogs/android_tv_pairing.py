@@ -11,7 +11,6 @@ androidtvremote2 library.  The dialog walks the user through:
 from __future__ import annotations
 
 import threading
-import traceback
 from typing import Callable
 
 from gi.repository import Adw, GLib, Gtk
@@ -26,11 +25,12 @@ class ClickerAndroidTVPairingDialog(Adw.Dialog):
 
     __gtype_name__ = 'ClickerAndroidTVPairingDialog'
 
-    status_label: Gtk.Label    = Gtk.Template.Child()
-    spinner:      Gtk.Spinner  = Gtk.Template.Child()
-    pin_row:      Adw.EntryRow = Gtk.Template.Child()
-    start_button: Gtk.Button   = Gtk.Template.Child()
-    submit_button: Gtk.Button  = Gtk.Template.Child()
+    status_label:  Gtk.Label    = Gtk.Template.Child()
+    spinner:       Gtk.Spinner  = Gtk.Template.Child()
+    pin_row:       Adw.EntryRow = Gtk.Template.Child()
+    cancel_button: Gtk.Button   = Gtk.Template.Child()
+    start_button:  Gtk.Button   = Gtk.Template.Child()
+    submit_button: Gtk.Button   = Gtk.Template.Child()
 
     def __init__(
         self,
@@ -44,8 +44,7 @@ class ClickerAndroidTVPairingDialog(Adw.Dialog):
 
         self.status_label.set_markup(
             f'Pair <b>Clicker</b> with <b>{device.name}</b>.\n\n'
-            'Click <i>Start Pairing</i> — a PIN will appear on your TV screen.\n\n'
-            '<small>Requires: <tt>pip install androidtvremote2</tt></small>'
+            'A PIN will appear on your TV screen.'
         )
 
     # ------------------------------------------------------------------ #
@@ -53,13 +52,16 @@ class ClickerAndroidTVPairingDialog(Adw.Dialog):
     # ------------------------------------------------------------------ #
 
     @Gtk.Template.Callback()
+    def on_cancel_clicked(self, _btn: Gtk.Button) -> None:
+        self.close()
+
+    @Gtk.Template.Callback()
     def on_start_clicked(self, _btn: Gtk.Button) -> None:
         try:
             import androidtvremote2  # noqa: F401
         except ImportError:
             self._set_error(
-                'androidtvremote2 not found.\n\nInstall:\n'
-                '<tt>pip install androidtvremote2</tt>'
+                'Android TV support is not available in this build.'
             )
             return
 

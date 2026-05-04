@@ -11,7 +11,7 @@ from __future__ import annotations
 import threading
 from typing import TYPE_CHECKING
 
-from gi.repository import Adw, GLib, GObject, Gtk, Pango
+from gi.repository import Adw, Gdk, GLib, Gtk, Pango
 
 if TYPE_CHECKING:
     from clicker.devices.base import BaseClient, StreamingApp
@@ -63,8 +63,7 @@ class ClickerAppsPage(Gtk.Box):
         try:
             apps = self.client.get_apps()
             GLib.idle_add(self._populate, apps)
-        except Exception as exc:
-            print(f'App load error: {exc}')
+        except Exception:
             GLib.idle_add(self._show_error)
 
     def _populate(self, apps: list['StreamingApp']) -> None:
@@ -106,10 +105,8 @@ class ClickerAppsPage(Gtk.Box):
         ):
             margin_fn(8)
 
-        img = Gtk.Image.new_from_icon_name('application-x-executable-symbolic')
-        img.set_pixel_size(48)
-        img.set_size_request(72, 72)
-        app._img_widget = img  # store for icon update
+        avatar = Adw.Avatar(size=72, text=app.name, show_initials=True)
+        app._avatar_widget = avatar  # store for icon update
 
         lbl = Gtk.Label(label=app.name)
         lbl.set_max_width_chars(10)
@@ -119,7 +116,7 @@ class ClickerAppsPage(Gtk.Box):
         lbl.set_wrap(True)
         lbl.set_lines(2)
 
-        box.append(img)
+        box.append(avatar)
         box.append(lbl)
         child.set_child(box)
         return child
@@ -133,11 +130,15 @@ class ClickerAppsPage(Gtk.Box):
                 GLib.idle_add(self._update_icon, app)
 
     def _update_icon(self, app: 'StreamingApp') -> None:
-        if hasattr(app, '_img_widget') and app.pixbuf:
-            app._img_widget.set_from_pixbuf(app.pixbuf)
+        if hasattr(app, '_avatar_widget') and app.pixbuf:
+            texture = Gdk.Texture.new_for_pixbuf(app.pixbuf)
+            app._avatar_widget.set_custom_image(texture)
 
     def _show_error(self) -> None:
         self.spinner_box.set_visible(False)
+        window = self.get_root()
+        if window is not None and hasattr(window, 'toast'):
+            window.toast('Couldn’t load channels')
         status = Adw.StatusPage(
             title='Failed to Load Channels',
             description='Could not reach the device.',

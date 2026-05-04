@@ -30,6 +30,7 @@ class ClickerAppleTVPairingDialog(Adw.Dialog):
     status_label:  Gtk.Label    = Gtk.Template.Child()
     spinner:       Gtk.Spinner  = Gtk.Template.Child()
     pin_row:       Adw.EntryRow = Gtk.Template.Child()
+    cancel_button: Gtk.Button   = Gtk.Template.Child()
     start_button:  Gtk.Button   = Gtk.Template.Child()
     submit_button: Gtk.Button   = Gtk.Template.Child()
 
@@ -45,8 +46,7 @@ class ClickerAppleTVPairingDialog(Adw.Dialog):
 
         self.status_label.set_markup(
             f'Pair <b>Clicker</b> with <b>{device.name}</b>.\n\n'
-            'Click <i>Start Pairing</i> — a PIN will appear on your Apple TV.\n\n'
-            '<small>Requires: <tt>pip install pyatv</tt></small>'
+            'A PIN will appear on your Apple TV.'
         )
 
     # ------------------------------------------------------------------ #
@@ -54,11 +54,17 @@ class ClickerAppleTVPairingDialog(Adw.Dialog):
     # ------------------------------------------------------------------ #
 
     @Gtk.Template.Callback()
+    def on_cancel_clicked(self, _btn: Gtk.Button) -> None:
+        if self._proc is not None and self._proc.poll() is None:
+            self._proc.terminate()
+        self.close()
+
+    @Gtk.Template.Callback()
     def on_start_clicked(self, _btn: Gtk.Button) -> None:
         atvremote = shutil.which('atvremote')
         if not atvremote:
             self._set_error(
-                'atvremote not found.\n\nInstall:\n<tt>pip install pyatv</tt>'
+                'Apple TV support is not available in this build.'
             )
             return
 

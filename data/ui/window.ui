@@ -4,10 +4,14 @@
     <property name="title" translatable="yes">Clicker</property>
     <property name="default-width">390</property>
     <property name="default-height">720</property>
-    <property name="width-request">320</property>
+    <property name="width-request">360</property>
     <property name="height-request">480</property>
     <child>
-      <object class="AdwNavigationView" id="nav_view"/>
+      <object class="AdwToastOverlay" id="toast_overlay">
+        <property name="child">
+          <object class="AdwNavigationView" id="nav_view"/>
+        </property>
+      </object>
     </child>
   </template>
 </interface>

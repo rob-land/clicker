@@ -41,7 +41,6 @@
                             </child>
                             <style>
                               <class name="circular"/>
-                              <class name="remote-key-danger"/>
                             </style>
                             <signal name="clicked" handler="on_power_clicked"/>
                           </object>
@@ -49,7 +48,6 @@
                         <property name="end-widget">
                           <object class="GtkBox">
                             <property name="spacing">4</property>
-                            <style><class name="linked"/></style>
                             <child>
                               <object class="GtkButton" id="vol_mute_button">
                                 <property name="tooltip-text" translatable="yes">Mute</property>
@@ -119,7 +117,7 @@
                             </child>
                             <style>
                               <class name="circular"/>
-                              <class name="remote-key-flat"/>
+                              <class name="flat"/>
                             </style>
                             <signal name="clicked" handler="on_back_clicked"/>
                           </object>
@@ -137,7 +135,7 @@
                             </child>
                             <style>
                               <class name="circular"/>
-                              <class name="remote-key-flat"/>
+                              <class name="flat"/>
                             </style>
                             <signal name="clicked" handler="on_home_clicked"/>
                           </object>
@@ -155,7 +153,7 @@
                             </child>
                             <style>
                               <class name="circular"/>
-                              <class name="remote-key-flat"/>
+                              <class name="flat"/>
                             </style>
                             <signal name="clicked" handler="on_options_clicked"/>
                           </object>
@@ -163,10 +161,40 @@
                       </object>
                     </child>
 
-                    <!-- ── D-Pad ──────────────────────────────────── -->
+                    <!-- ── D-pad / Trackpad mode toggle ──────────── -->
                     <child>
+                      <object class="GtkBox">
+                        <property name="halign">center</property>
+                        <style><class name="linked"/></style>
+                        <child>
+                          <object class="GtkToggleButton" id="dpad_mode_toggle">
+                            <property name="label" translatable="yes">D-pad</property>
+                            <property name="active">true</property>
+                            <signal name="toggled" handler="on_dpad_mode_toggled"/>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkToggleButton" id="trackpad_mode_toggle">
+                            <property name="label" translatable="yes">Trackpad</property>
+                            <property name="group">dpad_mode_toggle</property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+
+                    <!-- ── Directional input (D-pad or Trackpad) ─── -->
+                    <child>
+                      <object class="GtkStack" id="dpad_stack">
+                        <property name="halign">center</property>
+                        <property name="transition-type">crossfade</property>
+                        <property name="transition-duration">150</property>
+                        <child>
+                          <object class="GtkStackPage">
+                            <property name="name">dpad</property>
+                            <property name="child">
                       <object class="GtkGrid">
                         <property name="halign">center</property>
+                        <property name="valign">center</property>
                         <property name="row-spacing">4</property>
                         <property name="column-spacing">4</property>
                         <!-- Up -->
@@ -183,12 +211,12 @@
                             </child>
                             <style>
                               <class name="circular"/>
-                              <class name="remote-key"/>
                             </style>
                             <layout>
                               <property name="column">1</property>
                               <property name="row">0</property>
                             </layout>
+                            <signal name="clicked" handler="on_up_clicked"/>
                           </object>
                         </child>
                         <!-- Left -->
@@ -205,12 +233,12 @@
                             </child>
                             <style>
                               <class name="circular"/>
-                              <class name="remote-key"/>
                             </style>
                             <layout>
                               <property name="column">0</property>
                               <property name="row">1</property>
                             </layout>
+                            <signal name="clicked" handler="on_left_clicked"/>
                           </object>
                         </child>
                         <!-- OK -->
@@ -222,7 +250,7 @@
                             <property name="height-request">64</property>
                             <style>
                               <class name="circular"/>
-                              <class name="remote-key-ok"/>
+                              <class name="suggested-action"/>
                             </style>
                             <layout>
                               <property name="column">1</property>
@@ -245,12 +273,12 @@
                             </child>
                             <style>
                               <class name="circular"/>
-                              <class name="remote-key"/>
                             </style>
                             <layout>
                               <property name="column">2</property>
                               <property name="row">1</property>
                             </layout>
+                            <signal name="clicked" handler="on_right_clicked"/>
                           </object>
                         </child>
                         <!-- Down -->
@@ -267,12 +295,54 @@
                             </child>
                             <style>
                               <class name="circular"/>
-                              <class name="remote-key"/>
                             </style>
                             <layout>
                               <property name="column">1</property>
                               <property name="row">2</property>
                             </layout>
+                            <signal name="clicked" handler="on_down_clicked"/>
+                          </object>
+                        </child>
+                      </object>
+                            </property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkStackPage">
+                            <property name="name">trackpad</property>
+                            <property name="child">
+                              <object class="GtkBox" id="trackpad_area">
+                                <property name="orientation">vertical</property>
+                                <property name="halign">center</property>
+                                <property name="valign">center</property>
+                                <property name="width-request">220</property>
+                                <property name="height-request">200</property>
+                                <style><class name="card"/></style>
+                                <child>
+                                  <object class="GtkImage">
+                                    <property name="icon-name">input-touchpad-symbolic</property>
+                                    <property name="pixel-size">36</property>
+                                    <property name="vexpand">true</property>
+                                    <property name="valign">center</property>
+                                    <style><class name="dim-label"/></style>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkLabel">
+                                    <property name="label" translatable="yes">Swipe to navigate · tap for OK</property>
+                                    <property name="margin-bottom">12</property>
+                                    <property name="margin-start">12</property>
+                                    <property name="margin-end">12</property>
+                                    <property name="wrap">true</property>
+                                    <property name="justify">center</property>
+                                    <style>
+                                      <class name="caption"/>
+                                      <class name="dim-label"/>
+                                    </style>
+                                  </object>
+                                </child>
+                              </object>
+                            </property>
                           </object>
                         </child>
                       </object>
@@ -300,7 +370,7 @@
                             </child>
                             <style>
                               <class name="circular"/>
-                              <class name="remote-key-flat"/>
+                              <class name="flat"/>
                             </style>
                             <signal name="clicked" handler="on_replay_clicked"/>
                           </object>
@@ -318,7 +388,7 @@
                             </child>
                             <style>
                               <class name="circular"/>
-                              <class name="remote-key-flat"/>
+                              <class name="flat"/>
                             </style>
                             <signal name="clicked" handler="on_rewind_clicked"/>
                           </object>
@@ -329,14 +399,27 @@
                             <property name="width-request">52</property>
                             <property name="height-request">52</property>
                             <child>
-                              <object class="GtkImage">
-                                <property name="icon-name">media-playback-start-symbolic</property>
-                                <property name="pixel-size">22</property>
+                              <object class="GtkBox">
+                                <property name="halign">center</property>
+                                <property name="valign">center</property>
+                                <property name="spacing">2</property>
+                                <child>
+                                  <object class="GtkImage">
+                                    <property name="icon-name">media-playback-start-symbolic</property>
+                                    <property name="pixel-size">14</property>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkImage">
+                                    <property name="icon-name">media-playback-pause-symbolic</property>
+                                    <property name="pixel-size">14</property>
+                                  </object>
+                                </child>
                               </object>
                             </child>
                             <style>
                               <class name="circular"/>
-                              <class name="remote-key-flat"/>
+                              <class name="flat"/>
                             </style>
                             <signal name="clicked" handler="on_play_pause_clicked"/>
                           </object>
@@ -354,7 +437,7 @@
                             </child>
                             <style>
                               <class name="circular"/>
-                              <class name="remote-key-flat"/>
+                              <class name="flat"/>
                             </style>
                             <signal name="clicked" handler="on_fwd_clicked"/>
                           </object>
@@ -378,7 +461,7 @@
                             <property name="height-request">52</property>
                             <style>
                               <class name="circular"/>
-                              <class name="remote-key-flat"/>
+                              <class name="flat"/>
                             </style>
                             <!-- child label built in Python (icon + "CH" text) -->
                             <signal name="clicked" handler="on_ch_up_clicked"/>
@@ -391,7 +474,7 @@
                             <property name="height-request">52</property>
                             <style>
                               <class name="circular"/>
-                              <class name="remote-key-flat"/>
+                              <class name="flat"/>
                             </style>
                             <signal name="clicked" handler="on_ch_down_clicked"/>
                           </object>
@@ -409,7 +492,7 @@
                             </child>
                             <style>
                               <class name="circular"/>
-                              <class name="remote-key-flat"/>
+                              <class name="flat"/>
                             </style>
                             <signal name="clicked" handler="on_search_clicked"/>
                           </object>
@@ -427,65 +510,9 @@
                             </child>
                             <style>
                               <class name="circular"/>
-                              <class name="remote-key-flat"/>
+                              <class name="flat"/>
                             </style>
                             <signal name="clicked" handler="on_keyboard_clicked"/>
-                          </object>
-                        </child>
-                      </object>
-                    </child>
-
-                    <!-- ── Number pad toggle ──────────────────────── -->
-                    <child>
-                      <object class="GtkToggleButton" id="numpad_toggle">
-                        <property name="halign">center</property>
-                        <property name="tooltip-text" translatable="yes">Show / hide number pad</property>
-                        <child>
-                          <object class="GtkBox">
-                            <property name="spacing">6</property>
-                            <property name="halign">center</property>
-                            <child>
-                              <object class="GtkImage">
-                                <property name="icon-name">input-dialpad-symbolic</property>
-                                <property name="pixel-size">16</property>
-                              </object>
-                            </child>
-                            <child>
-                              <object class="GtkLabel">
-                                <property name="label" translatable="yes">Number Pad</property>
-                              </object>
-                            </child>
-                          </object>
-                        </child>
-                        <style>
-                          <class name="pill"/>
-                          <class name="flat"/>
-                        </style>
-                        <signal name="toggled" handler="on_numpad_toggled"/>
-                      </object>
-                    </child>
-
-                    <!-- ── Number pad revealer ────────────────────── -->
-                    <child>
-                      <object class="GtkRevealer" id="numpad_revealer">
-                        <property name="transition-type">slide-down</property>
-                        <property name="transition-duration">200</property>
-                        <property name="reveal-child">false</property>
-                        <child>
-                          <object class="GtkFrame">
-                            <style><class name="remote-numpad-frame"/></style>
-                            <child>
-                              <object class="GtkGrid" id="numpad_grid">
-                                <property name="halign">center</property>
-                                <property name="row-spacing">4</property>
-                                <property name="column-spacing">4</property>
-                                <property name="margin-top">8</property>
-                                <property name="margin-bottom">8</property>
-                                <property name="margin-start">8</property>
-                                <property name="margin-end">8</property>
-                                <!-- Digit buttons populated in Python -->
-                              </object>
-                            </child>
                           </object>
                         </child>
                       </object>

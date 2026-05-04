@@ -10,7 +10,6 @@ from __future__ import annotations
 import asyncio
 import os
 import urllib.parse
-from typing import Optional
 
 from gi.repository import GLib as _GLib
 

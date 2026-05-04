@@ -112,8 +112,8 @@ clicker --debug
 ### 1. Install prerequisites
 
 ```sh
-# GNOME 49 runtime
-flatpak install flathub org.gnome.Platform//49 org.gnome.Sdk//49
+# GNOME 50 runtime
+flatpak install flathub org.gnome.Platform//50 org.gnome.Sdk//50
 
 # Flatpak pip dependency generator
 pip install --user flatpak-pip-generator requirements-parser
@@ -124,7 +124,7 @@ pip install --user flatpak-pip-generator requirements-parser
 ```sh
 cd clicker
 ~/.local/bin/flatpak_pip_generator \
-    --runtime='org.gnome.Sdk//49' \
+    --runtime='org.gnome.Sdk//50' \
     --requirements-file=requirements.txt \
     --output python3-deps
 ```
@@ -188,18 +188,18 @@ sudo systemctl start systemd-binfmt
 
 Verify: `cat /proc/sys/fs/binfmt_misc/qemu-aarch64` should print `enabled`.
 
-### 2. Install the aarch64 GNOME 49 runtime
+### 2. Install the aarch64 GNOME 50 runtime
 
 ```sh
-flatpak install flathub org.gnome.Platform/aarch64/49
-flatpak install flathub org.gnome.Sdk/aarch64/49
+flatpak install flathub org.gnome.Platform/aarch64/50
+flatpak install flathub org.gnome.Sdk/aarch64/50
 ```
 
 ### 3. Generate aarch64 Python dependency manifest
 
 ```sh
 ~/.local/bin/flatpak_pip_generator \
-    --runtime='org.gnome.Sdk/aarch64/49' \
+    --runtime='org.gnome.Sdk/aarch64/50' \
     --requirements-file=requirements.txt \
     --output python3-deps
 ```
@@ -243,8 +243,8 @@ scp clicker-aarch64.flatpak user@phone-ip:~/
 On the phone:
 
 ```sh
-# Ensure the GNOME 49 runtime is present
-flatpak install flathub org.gnome.Platform/aarch64/49
+# Ensure the GNOME 50 runtime is present
+flatpak install flathub org.gnome.Platform/aarch64/50
 
 # Install the bundle
 flatpak install --user ~/clicker-aarch64.flatpak
@@ -290,14 +290,14 @@ clicker/
 │   ├── land.rob.Clicker.desktop.in
 │   ├── land.rob.Clicker.metainfo.xml.in
 │   ├── icons/
-│   └── ui/                            GTK4 UI template files + CSS
+│   └── ui/                            GTK4 UI template files
 │       ├── window.ui
 │       ├── discovery-page.ui
 │       ├── remote-page.ui
 │       ├── apps-page.ui
+│       ├── help-overlay.ui
 │       ├── android-tv-pairing-dialog.ui
-│       ├── apple-tv-pairing-dialog.ui
-│       └── style.css
+│       └── apple-tv-pairing-dialog.ui
 ├── src/
 │   ├── clicker.in                     Launcher script (processed by meson)
 │   ├── const.py.in                    Build-time paths (processed by meson)

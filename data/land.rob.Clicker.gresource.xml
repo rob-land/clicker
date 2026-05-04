@@ -7,6 +7,6 @@
     <file preprocess="xml-stripblanks" alias="ui/apps-page.ui">ui/apps-page.ui</file>
     <file preprocess="xml-stripblanks" alias="ui/android-tv-pairing-dialog.ui">ui/android-tv-pairing-dialog.ui</file>
     <file preprocess="xml-stripblanks" alias="ui/apple-tv-pairing-dialog.ui">ui/apple-tv-pairing-dialog.ui</file>
-    <file alias="ui/style.css">ui/style.css</file>
+    <file preprocess="xml-stripblanks" alias="ui/help-overlay.ui">ui/help-overlay.ui</file>
   </gresource>
 </gresources>
