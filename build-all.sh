@@ -43,11 +43,11 @@ if $REGEN; then
     fi
     "$GEN" --runtime='org.gnome.Sdk//50' \
            --requirements-file=requirements.txt \
-           --output python3-deps
+           --output build-aux/flatpak/python3-deps
 fi
 
 # ── Patch deps to use pre-built wheels (idempotent) ───────────────────────
-python3 fix-flatpak-deps.py python3-deps.json
+python3 fix-flatpak-deps.py build-aux/flatpak/python3-deps.json
 
 # ── qemu-binfmt sanity check for cross-arch builds ────────────────────────
 HOST_ARCH=$(uname -m)
@@ -76,7 +76,7 @@ for arch in "${ARCHES[@]}"; do
     echo
     echo "==== Building Clicker for ${arch} ===="
     flatpak-builder --arch="$arch" --repo=repo --force-clean \
-        "$builddir" land.rob.Clicker.json
+        "$builddir" build-aux/flatpak/land.rob.Clicker.json
     echo "==== Bundling ${bundle} ===="
     flatpak build-bundle --arch="$arch" repo "$bundle" land.rob.Clicker
     ls -lh "$bundle"

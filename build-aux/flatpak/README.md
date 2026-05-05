@@ -33,7 +33,7 @@ For x86_64:
 ~/.local/bin/flatpak_pip_generator \
   --runtime='org.gnome.Sdk//50' \
   --requirements-file=requirements.txt \
-  --output python3-deps
+  --output build-aux/flatpak/python3-deps
 ```
 
 For aarch64 (cross-build for phone):
@@ -41,7 +41,7 @@ For aarch64 (cross-build for phone):
 ~/.local/bin/flatpak_pip_generator \
   --runtime='org.gnome.Sdk/aarch64/50' \
   --requirements-file=requirements.txt \
-  --output python3-deps
+  --output build-aux/flatpak/python3-deps
 ```
 
 Running inside the correct arch SDK causes pip to resolve pre-built wheels
@@ -53,13 +53,13 @@ for that architecture automatically, including compiled packages like
 ## x86_64 build (local install)
 
 ```sh
-flatpak-builder --install --user _flatpak land.rob.Clicker.json
+flatpak-builder --install --user _flatpak build-aux/flatpak/land.rob.Clicker.json
 flatpak run land.rob.Clicker
 ```
 
 Clean rebuild:
 ```sh
-flatpak-builder --install --user --force-clean _flatpak land.rob.Clicker.json
+flatpak-builder --install --user --force-clean _flatpak build-aux/flatpak/land.rob.Clicker.json
 ```
 
 ---
@@ -101,7 +101,7 @@ flatpak-builder \
   --repo=repo \
   --force-clean \
   _flatpak_aarch64 \
-  land.rob.Clicker.json
+  build-aux/flatpak/land.rob.Clicker.json
 
 # 3. Export a self-contained bundle file
 flatpak build-bundle \

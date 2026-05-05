@@ -4,7 +4,7 @@ fix-flatpak-deps.py — Replace PyPI source tarballs in python3-deps.json
 with pre-built wheels.
 
 Usage:
-    python3 fix-flatpak-deps.py [--arch x86_64,aarch64] python3-deps.json
+    python3 fix-flatpak-deps.py [--arch x86_64,aarch64] build-aux/flatpak/python3-deps.json
 
 By default emits a multi-arch manifest: each tarball is replaced with one
 wheel source per target architecture, each tagged with `only-arches` so

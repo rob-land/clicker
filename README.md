@@ -126,7 +126,7 @@ cd clicker
 ~/.local/bin/flatpak_pip_generator \
     --runtime='org.gnome.Sdk//50' \
     --requirements-file=requirements.txt \
-    --output python3-deps
+    --output build-aux/flatpak/python3-deps
 ```
 
 ### 3. Patch any source tarballs (if needed)
@@ -136,13 +136,13 @@ require Rust to build. The included helper script replaces them with
 pre-built wheels automatically:
 
 ```sh
-python3 fix-flatpak-deps.py python3-deps.json
+python3 fix-flatpak-deps.py build-aux/flatpak/python3-deps.json
 ```
 
 ### 4. Build and install
 
 ```sh
-flatpak-builder --install --user _flatpak land.rob.Clicker.json
+flatpak-builder --install --user _flatpak build-aux/flatpak/land.rob.Clicker.json
 ```
 
 ### 5. Run
@@ -156,7 +156,7 @@ flatpak run land.rob.Clicker --debug
 ### Rebuild after code changes
 
 ```sh
-flatpak-builder --install --user --force-clean _flatpak land.rob.Clicker.json
+flatpak-builder --install --user --force-clean _flatpak build-aux/flatpak/land.rob.Clicker.json
 ```
 
 ---
@@ -201,13 +201,13 @@ flatpak install flathub org.gnome.Sdk/aarch64/50
 ~/.local/bin/flatpak_pip_generator \
     --runtime='org.gnome.Sdk/aarch64/50' \
     --requirements-file=requirements.txt \
-    --output python3-deps
+    --output build-aux/flatpak/python3-deps
 ```
 
 Patch source tarballs if needed:
 
 ```sh
-python3 fix-flatpak-deps.py --arch aarch64 python3-deps.json
+python3 fix-flatpak-deps.py --arch aarch64 build-aux/flatpak/python3-deps.json
 ```
 
 ### 4. Build into a local repo
@@ -221,7 +221,7 @@ flatpak-builder \
     --repo=repo \
     --force-clean \
     _flatpak_aarch64 \
-    land.rob.Clicker.json
+    build-aux/flatpak/land.rob.Clicker.json
 ```
 
 ### 5. Export a bundle file
@@ -313,7 +313,8 @@ keypress dispatching, and full exception tracebacks.
 ```
 clicker/
 ├── meson.build                        Root build configuration
-├── land.rob.Clicker.json              Flatpak manifest
+├── build-aux/flatpak/
+│   └── land.rob.Clicker.json          Flatpak manifest
 ├── requirements.txt                   Python runtime dependencies
 ├── fix-flatpak-deps.py                Helper: replace tarballs with wheels
 ├── data/
