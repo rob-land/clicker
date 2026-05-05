@@ -1,0 +1,66 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $ClickerDiscoveryPage: Box {
+  orientation: vertical;
+
+  Adw.StatusPage status_page {
+    vexpand: true;
+    title: _("Searching for Devices");
+    description: _("Make sure your device is on the same Wi-Fi network.");
+
+    Box {
+      orientation: vertical;
+      spacing: 24;
+      margin-top: 24;
+      margin-bottom: 24;
+      margin-start: 12;
+      margin-end: 12;
+
+      Spinner spinner {
+        width-request: 48;
+        height-request: 48;
+        halign: center;
+      }
+
+      Adw.Clamp {
+        maximum-size: 480;
+
+        ListBox device_list {
+          selection-mode: none;
+          visible: false;
+
+          styles [
+            "boxed-list",
+          ]
+        }
+      }
+    }
+  }
+
+  Adw.Clamp manual_clamp {
+    maximum-size: 480;
+    margin-start: 12;
+    margin-end: 12;
+    margin-bottom: 24;
+
+    Adw.PreferencesGroup manual_group {
+      title: _("Add Device Manually");
+      visible: false;
+    }
+  }
+
+  Button retry_button {
+    label: _("Search Again");
+    visible: false;
+    halign: center;
+    margin-bottom: 24;
+
+    styles [
+      "pill",
+    ]
+
+    clicked => $on_retry_clicked();
+  }
+}
+

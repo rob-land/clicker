@@ -9,7 +9,7 @@ Written entirely by Claude. PRs welcome.
 ## Tech stack
 
 - **Language**: Python 3.10+
-- **UI toolkit**: GTK4 + libadwaita (PyGObject / GObject Introspection), with GTK4 UI template files (`.ui`)
+- **UI toolkit**: GTK4 + libadwaita (PyGObject / GObject Introspection), with Blueprint (`.blp`) UI templates compiled to `.ui` at build time
 - **Build system**: Meson + Ninja
 - **Packaging**: Flatpak (manifest: `build-aux/flatpak/land.rob.Clicker.json`)
 - **Async**: `asyncio` background event loop (`src/async_loop.py`) for device communication
@@ -110,7 +110,7 @@ ssh <user>@<phone-ip> 'flatpak install --user --noninteractive --bundle clicker-
 
 ## Key conventions
 
-- UI is defined in XML template files under `data/ui/` — keep logic in Python, layout in `.ui`.
+- UI is defined in Blueprint files under `data/ui/*.blp`, compiled to `.ui` at build time and bundled via GResource. Keep logic in Python, layout in `.blp`.
 - `const.py.in` is processed by Meson at build time to produce `const.py` with real install paths.
 - Debug output is gated behind `--debug` flag; see `src/debug.py`.
 - GSettings schema: `land.rob.Clicker.gschema.xml` — used for persistent last device.

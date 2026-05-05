@@ -52,12 +52,5 @@ install_data(
   install_dir: get_option('datadir') / 'icons' / 'hicolor' / 'symbolic' / 'apps',
 )
 
-# GResource bundle (UI files)
-gresource = gnome.compile_resources(
-  application_id,
-  application_id + '.gresource.xml',
-  gresource_bundle: true,
-  install: true,
-  install_dir: pkgdatadir,
-  source_dir: meson.current_source_dir(),
-)
+# UI files (Blueprint -> .ui -> GResource bundle)
+subdir('ui')

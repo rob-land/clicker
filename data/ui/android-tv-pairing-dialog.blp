@@ -1,0 +1,74 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $ClickerAndroidTVPairingDialog: Adw.Dialog {
+  title: _("Pair with Android TV");
+  content-width: 360;
+
+  Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {
+      show-start-title-buttons: false;
+      show-end-title-buttons: false;
+
+      [start]
+      Button cancel_button {
+        label: _("Cancel");
+        clicked => $on_cancel_clicked();
+      }
+
+      [end]
+      Button start_button {
+        label: _("Pair");
+
+        styles [
+          "suggested-action",
+        ]
+
+        clicked => $on_start_clicked();
+      }
+
+      [end]
+      Button submit_button {
+        label: _("Submit");
+        visible: false;
+
+        styles [
+          "suggested-action",
+        ]
+
+        clicked => $on_submit_clicked();
+      }
+    }
+
+    content: Box content_box {
+      orientation: vertical;
+      spacing: 16;
+      margin-top: 24;
+      margin-bottom: 24;
+      margin-start: 24;
+      margin-end: 24;
+
+      Label status_label {
+        wrap: true;
+        use-markup: true;
+        justify: center;
+      }
+
+      Spinner spinner {
+        width-request: 36;
+        height-request: 36;
+        halign: center;
+        visible: false;
+      }
+
+      Adw.EntryRow pin_row {
+        title: _("PIN shown on TV");
+        input-purpose: digits;
+        visible: false;
+        entry-activated => $on_submit_clicked();
+      }
+    };
+  }
+}
+

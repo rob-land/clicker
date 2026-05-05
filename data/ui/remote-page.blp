@@ -1,0 +1,499 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $ClickerRemotePage: Box {
+  orientation: vertical;
+
+  ScrolledWindow {
+    vexpand: true;
+    hscrollbar-policy: never;
+    vscrollbar-policy: automatic;
+
+    Box {
+      orientation: vertical;
+
+      Adw.Clamp {
+        maximum-size: 380;
+
+        Box outer_box {
+          orientation: vertical;
+          spacing: 12;
+          halign: center;
+          margin-top: 12;
+          margin-bottom: 24;
+          margin-start: 16;
+          margin-end: 16;
+
+          CenterBox {
+            margin-top: 8;
+
+            start-widget: Button power_button {
+              tooltip-text: _("Power");
+              width-request: 52;
+              height-request: 52;
+
+              Image {
+                icon-name: "system-shutdown-symbolic";
+                pixel-size: 22;
+              }
+
+              styles [
+                "circular",
+              ]
+
+              clicked => $on_power_clicked();
+            };
+
+            end-widget: Box {
+              spacing: 4;
+
+              Button vol_mute_button {
+                tooltip-text: _("Mute");
+                width-request: 52;
+                height-request: 52;
+
+                Image {
+                  icon-name: "audio-volume-muted-symbolic";
+                  pixel-size: 22;
+                }
+
+                clicked => $on_mute_clicked();
+              }
+
+              Button vol_down_button {
+                tooltip-text: _("Volume Down");
+                width-request: 52;
+                height-request: 52;
+
+                Image {
+                  icon-name: "audio-volume-low-symbolic";
+                  pixel-size: 22;
+                }
+
+                clicked => $on_vol_down_clicked();
+              }
+
+              Button vol_up_button {
+                tooltip-text: _("Volume Up");
+                width-request: 52;
+                height-request: 52;
+
+                Image {
+                  icon-name: "audio-volume-high-symbolic";
+                  pixel-size: 22;
+                }
+
+                clicked => $on_vol_up_clicked();
+              }
+            };
+          }
+
+          Separator {}
+
+          Box {
+            halign: center;
+            spacing: 8;
+
+            Button back_button {
+              tooltip-text: _("Back");
+              width-request: 52;
+              height-request: 52;
+
+              Image {
+                icon-name: "go-previous-symbolic";
+                pixel-size: 22;
+              }
+
+              styles [
+                "circular",
+                "flat",
+              ]
+
+              clicked => $on_back_clicked();
+            }
+
+            Button home_button {
+              tooltip-text: _("Home");
+              width-request: 52;
+              height-request: 52;
+
+              Image {
+                icon-name: "go-home-symbolic";
+                pixel-size: 22;
+              }
+
+              styles [
+                "circular",
+                "flat",
+              ]
+
+              clicked => $on_home_clicked();
+            }
+
+            Button options_button {
+              tooltip-text: _("Options");
+              width-request: 52;
+              height-request: 52;
+
+              Image {
+                icon-name: "open-menu-symbolic";
+                pixel-size: 22;
+              }
+
+              styles [
+                "circular",
+                "flat",
+              ]
+
+              clicked => $on_options_clicked();
+            }
+          }
+
+          Box {
+            halign: center;
+
+            styles [
+              "linked",
+            ]
+
+            ToggleButton dpad_mode_toggle {
+              label: _("D-pad");
+              active: true;
+              toggled => $on_dpad_mode_toggled();
+            }
+
+            ToggleButton trackpad_mode_toggle {
+              label: _("Trackpad");
+              group: dpad_mode_toggle;
+            }
+          }
+
+          Stack dpad_stack {
+            halign: center;
+            transition-type: crossfade;
+            transition-duration: 150;
+
+            StackPage {
+              name: "dpad";
+
+              child: Grid {
+                halign: center;
+                valign: center;
+                row-spacing: 4;
+                column-spacing: 4;
+
+                Button up_button {
+                  tooltip-text: _("Up");
+                  width-request: 52;
+                  height-request: 52;
+
+                  Image {
+                    icon-name: "go-up-symbolic";
+                    pixel-size: 22;
+                  }
+
+                  styles [
+                    "circular",
+                  ]
+
+                  layout {
+                    column: "1";
+                    row: "0";
+                  }
+
+                  clicked => $on_up_clicked();
+                }
+
+                Button left_button {
+                  tooltip-text: _("Left");
+                  width-request: 52;
+                  height-request: 52;
+
+                  Image {
+                    icon-name: "go-previous-symbolic";
+                    pixel-size: 22;
+                  }
+
+                  styles [
+                    "circular",
+                  ]
+
+                  layout {
+                    column: "0";
+                    row: "1";
+                  }
+
+                  clicked => $on_left_clicked();
+                }
+
+                Button ok_button {
+                  label: _("OK");
+                  tooltip-text: _("Select / OK");
+                  width-request: 64;
+                  height-request: 64;
+
+                  styles [
+                    "circular",
+                    "suggested-action",
+                  ]
+
+                  layout {
+                    column: "1";
+                    row: "1";
+                  }
+
+                  clicked => $on_ok_clicked();
+                }
+
+                Button right_button {
+                  tooltip-text: _("Right");
+                  width-request: 52;
+                  height-request: 52;
+
+                  Image {
+                    icon-name: "go-next-symbolic";
+                    pixel-size: 22;
+                  }
+
+                  styles [
+                    "circular",
+                  ]
+
+                  layout {
+                    column: "2";
+                    row: "1";
+                  }
+
+                  clicked => $on_right_clicked();
+                }
+
+                Button down_button {
+                  tooltip-text: _("Down");
+                  width-request: 52;
+                  height-request: 52;
+
+                  Image {
+                    icon-name: "go-down-symbolic";
+                    pixel-size: 22;
+                  }
+
+                  styles [
+                    "circular",
+                  ]
+
+                  layout {
+                    column: "1";
+                    row: "2";
+                  }
+
+                  clicked => $on_down_clicked();
+                }
+              };
+            }
+
+            StackPage {
+              name: "trackpad";
+
+              child: Box trackpad_area {
+                orientation: vertical;
+                halign: center;
+                valign: center;
+                width-request: 220;
+                height-request: 200;
+
+                styles [
+                  "card",
+                ]
+
+                Image {
+                  icon-name: "input-touchpad-symbolic";
+                  pixel-size: 36;
+                  vexpand: true;
+                  valign: center;
+
+                  styles [
+                    "dim-label",
+                  ]
+                }
+
+                Label {
+                  label: _("Swipe to navigate · tap for OK");
+                  margin-bottom: 12;
+                  margin-start: 12;
+                  margin-end: 12;
+                  wrap: true;
+                  justify: center;
+
+                  styles [
+                    "caption",
+                    "dim-label",
+                  ]
+                }
+              };
+            }
+          }
+
+          Separator {}
+
+          Box {
+            halign: center;
+            spacing: 8;
+
+            Button replay_button {
+              tooltip-text: _("Instant Replay");
+              width-request: 52;
+              height-request: 52;
+
+              Image {
+                icon-name: "media-playlist-repeat-symbolic";
+                pixel-size: 22;
+              }
+
+              styles [
+                "circular",
+                "flat",
+              ]
+
+              clicked => $on_replay_clicked();
+            }
+
+            Button rewind_button {
+              tooltip-text: _("Rewind");
+              width-request: 52;
+              height-request: 52;
+
+              Image {
+                icon-name: "media-seek-backward-symbolic";
+                pixel-size: 22;
+              }
+
+              styles [
+                "circular",
+                "flat",
+              ]
+
+              clicked => $on_rewind_clicked();
+            }
+
+            Button play_pause_button {
+              tooltip-text: _("Play / Pause");
+              width-request: 52;
+              height-request: 52;
+
+              Box {
+                halign: center;
+                valign: center;
+                spacing: 2;
+
+                Image {
+                  icon-name: "media-playback-start-symbolic";
+                  pixel-size: 14;
+                }
+
+                Image {
+                  icon-name: "media-playback-pause-symbolic";
+                  pixel-size: 14;
+                }
+              }
+
+              styles [
+                "circular",
+                "flat",
+              ]
+
+              clicked => $on_play_pause_clicked();
+            }
+
+            Button fwd_button {
+              tooltip-text: _("Fast Forward");
+              width-request: 52;
+              height-request: 52;
+
+              Image {
+                icon-name: "media-seek-forward-symbolic";
+                pixel-size: 22;
+              }
+
+              styles [
+                "circular",
+                "flat",
+              ]
+
+              clicked => $on_fwd_clicked();
+            }
+          }
+
+          Separator {}
+
+          Box {
+            halign: center;
+            spacing: 8;
+
+            Button ch_up_button {
+              tooltip-text: _("Channel Up");
+              width-request: 52;
+              height-request: 52;
+
+              styles [
+                "circular",
+                "flat",
+              ]
+
+              clicked => $on_ch_up_clicked();
+            }
+
+            Button ch_down_button {
+              tooltip-text: _("Channel Down");
+              width-request: 52;
+              height-request: 52;
+
+              styles [
+                "circular",
+                "flat",
+              ]
+
+              clicked => $on_ch_down_clicked();
+            }
+
+            Button search_button {
+              tooltip-text: _("Search");
+              width-request: 52;
+              height-request: 52;
+
+              Image {
+                icon-name: "system-search-symbolic";
+                pixel-size: 22;
+              }
+
+              styles [
+                "circular",
+                "flat",
+              ]
+
+              clicked => $on_search_clicked();
+            }
+
+            Button keyboard_button {
+              tooltip-text: _("On-Screen Keyboard");
+              width-request: 52;
+              height-request: 52;
+
+              Image {
+                icon-name: "input-keyboard-symbolic";
+                pixel-size: 22;
+              }
+
+              styles [
+                "circular",
+                "flat",
+              ]
+
+              clicked => $on_keyboard_clicked();
+            }
+          }
+        }
+      }
+    }
+  }
+}
+

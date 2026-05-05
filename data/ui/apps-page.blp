@@ -1,0 +1,49 @@
+using Gtk 4.0;
+
+template $ClickerAppsPage: Box {
+  orientation: vertical;
+
+  Box spinner_box {
+    orientation: vertical;
+    spacing: 16;
+    valign: center;
+    halign: center;
+    vexpand: true;
+
+    Spinner spinner {
+      width-request: 48;
+      height-request: 48;
+      spinning: true;
+    }
+
+    Label {
+      label: _("Loading channels…");
+
+      styles [
+        "dim-label",
+      ]
+    }
+  }
+
+  ScrolledWindow scroll {
+    vexpand: true;
+    hscrollbar-policy: never;
+    vscrollbar-policy: automatic;
+    visible: false;
+
+    FlowBox flow {
+      valign: start;
+      max-children-per-line: 4;
+      min-children-per-line: 2;
+      selection-mode: none;
+      column-spacing: 12;
+      row-spacing: 12;
+      margin-top: 16;
+      margin-bottom: 16;
+      margin-start: 16;
+      margin-end: 16;
+      child-activated => $on_app_activated();
+    }
+  }
+}
+

@@ -1,0 +1,87 @@
+using Gtk 4.0;
+
+ShortcutsWindow help_overlay {
+  modal: true;
+
+  ShortcutsSection {
+    section-name: "shortcuts";
+    max-height: 12;
+
+    ShortcutsGroup {
+      title: C_("shortcut window", "General");
+
+      ShortcutsShortcut {
+        title: C_("shortcut window", "Show Keyboard Shortcuts");
+        accelerator: "<Control>question";
+      }
+
+      ShortcutsShortcut {
+        title: C_("shortcut window", "Quit");
+        accelerator: "<Control>q";
+      }
+    }
+
+    ShortcutsGroup {
+      title: C_("shortcut window", "Navigation");
+
+      ShortcutsShortcut {
+        title: C_("shortcut window", "Move");
+        accelerator: "Up Down Left Right";
+      }
+
+      ShortcutsShortcut {
+        title: C_("shortcut window", "Select");
+        accelerator: "Return";
+      }
+
+      ShortcutsShortcut {
+        title: C_("shortcut window", "Back");
+        accelerator: "Escape";
+      }
+
+      ShortcutsShortcut {
+        title: C_("shortcut window", "Home");
+        accelerator: "h";
+      }
+    }
+
+    ShortcutsGroup {
+      title: C_("shortcut window", "Media");
+
+      ShortcutsShortcut {
+        title: C_("shortcut window", "Play / Pause");
+        accelerator: "space";
+      }
+
+      ShortcutsShortcut {
+        title: C_("shortcut window", "Rewind");
+        accelerator: "comma";
+      }
+
+      ShortcutsShortcut {
+        title: C_("shortcut window", "Fast Forward");
+        accelerator: "period";
+      }
+    }
+
+    ShortcutsGroup {
+      title: C_("shortcut window", "Volume");
+
+      ShortcutsShortcut {
+        title: C_("shortcut window", "Volume Up");
+        accelerator: "plus";
+      }
+
+      ShortcutsShortcut {
+        title: C_("shortcut window", "Volume Down");
+        accelerator: "minus";
+      }
+
+      ShortcutsShortcut {
+        title: C_("shortcut window", "Mute");
+        accelerator: "m";
+      }
+    }
+  }
+}
+

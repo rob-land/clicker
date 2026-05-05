@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+  <gresource prefix="/land/rob/Clicker">
+    <file preprocess="xml-stripblanks" alias="ui/window.ui">window.ui</file>
+    <file preprocess="xml-stripblanks" alias="ui/discovery-page.ui">discovery-page.ui</file>
+    <file preprocess="xml-stripblanks" alias="ui/remote-page.ui">remote-page.ui</file>
+    <file preprocess="xml-stripblanks" alias="ui/apps-page.ui">apps-page.ui</file>
+    <file preprocess="xml-stripblanks" alias="ui/android-tv-pairing-dialog.ui">android-tv-pairing-dialog.ui</file>
+    <file preprocess="xml-stripblanks" alias="ui/apple-tv-pairing-dialog.ui">apple-tv-pairing-dialog.ui</file>
+    <file preprocess="xml-stripblanks" alias="ui/help-overlay.ui">help-overlay.ui</file>
+  </gresource>
+</gresources>
