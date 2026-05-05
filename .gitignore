@@ -1,7 +1,8 @@
 _build/
 build/
 .flatpak-builder/
-.claude/
+.claude/*
+!.claude/settings.json
 repo/
 *.pyc
 __pycache__/
