@@ -11,7 +11,6 @@ dist/
 *.swp
 *.swo
 .DS_Store
-CLAUDE.md
 
 # Flatpak build outputs
 *.flatpak
