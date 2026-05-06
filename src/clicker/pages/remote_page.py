@@ -83,8 +83,14 @@ class ClickerRemotePage(Gtk.Box):
     def _setup_trackpad(self) -> None:
         """Drag on the trackpad surface → directional keypress; tap → select."""
         drag = Gtk.GestureDrag()
+        drag.connect('drag-begin', self._on_trackpad_drag_begin)
         drag.connect('drag-end', self._on_trackpad_drag_end)
         self.trackpad_area.add_controller(drag)
+
+    def _on_trackpad_drag_begin(self, gesture: Gtk.GestureDrag, _x: float, _y: float) -> None:
+        # Claim the sequence so it doesn't reach the NavigationView's
+        # swipe-back tracker or the parent ScrolledWindow.
+        gesture.set_state(Gtk.EventSequenceState.CLAIMED)
 
     def _on_trackpad_drag_end(self, _gesture, dx: float, dy: float) -> None:
         threshold = 30  # pixels — below this counts as a tap
