@@ -10,6 +10,16 @@
       </description>
     </key>
 
+    <key name="known-devices" type="s">
+      <default>'[]'</default>
+      <summary>Previously connected devices</summary>
+      <description>
+        JSON-encoded list of StreamingDevice dicts the user has successfully
+        connected to, most recent first. Used to show offline rows on the
+        discovery page until the device is rediscovered.
+      </description>
+    </key>
+
     <key name="discovery-timeout" type="i">
       <default>5</default>
       <range min="2" max="30"/>

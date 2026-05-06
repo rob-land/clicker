@@ -44,6 +44,15 @@ class AppleTVClient(BaseClient):
         self._atvremote = shutil.which('atvremote')
         self._creds: dict = device.extra.get('credentials', {})
 
+    def supports(self, action: str) -> bool:
+        if action == 'apps':
+            return self.atvremote_available and self.is_paired
+        if action == 'instant_replay':
+            # Our KEYMAP maps both replay and rewind to skip_backward; hide
+            # the duplicate.
+            return False
+        return super().supports(action)
+
     @property
     def atvremote_available(self) -> bool:
         return self._atvremote is not None

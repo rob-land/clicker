@@ -12,7 +12,9 @@ import threading
 import urllib.parse
 from typing import TYPE_CHECKING
 
-from gi.repository import Adw, Gdk, Gtk
+from gi.repository import Adw, Gdk, GLib, Gtk
+
+from clicker.devices.base import DeviceProtocol
 
 if TYPE_CHECKING:
     from clicker.devices.base import BaseClient
@@ -55,12 +57,17 @@ class ClickerRemotePage(Gtk.Box):
     search_button:    Gtk.Button       = Gtk.Template.Child()
     keyboard_button:  Gtk.Button       = Gtk.Template.Child()
 
+    channel_row:       Gtk.Box       = Gtk.Template.Child()
+    channel_separator: Gtk.Separator = Gtk.Template.Child()
+
     def __init__(self, client: 'BaseClient') -> None:
         super().__init__()
         self.client = client
         self._build_ch_labels()
         self._setup_trackpad()
         self._attach_key_shortcuts()
+        self._customize_for_protocol()
+        self._apply_supported_visibility()
 
     # ------------------------------------------------------------------ #
     # Setup helpers
@@ -130,6 +137,73 @@ class ClickerRemotePage(Gtk.Box):
             )
             controller.add_shortcut(Gtk.Shortcut.new(trigger, cb_action))
         self.add_controller(controller)
+
+    # ------------------------------------------------------------------ #
+    # Per-protocol UI
+    # ------------------------------------------------------------------ #
+
+    def _customize_for_protocol(self) -> None:
+        """Tweak labels and defaults to match each platform's idioms."""
+        proto = self.client.device.protocol
+        if proto == DeviceProtocol.ROKU:
+            self.options_button.set_tooltip_text('Info / *')
+        elif proto == DeviceProtocol.ANDROID_TV:
+            self.options_button.set_tooltip_text('Menu')
+        elif proto == DeviceProtocol.APPLE_TV:
+            # turn_off only puts the device to sleep — label accordingly.
+            self.power_button.set_tooltip_text('Sleep')
+            # Apple's remote idiom is trackpad-first; d-pad stays available
+            # via the toggle.
+            self.trackpad_mode_toggle.set_active(True)
+
+    def _apply_supported_visibility(self) -> None:
+        """Hide buttons the device doesn't meaningfully support."""
+        widgets: list[tuple[Gtk.Widget, str]] = [
+            (self.power_button,      'power'),
+            (self.vol_mute_button,   'mute'),
+            (self.vol_down_button,   'volume_down'),
+            (self.vol_up_button,     'volume_up'),
+            (self.back_button,       'back'),
+            (self.home_button,       'home'),
+            (self.options_button,    'options'),
+            (self.replay_button,     'instant_replay'),
+            (self.rewind_button,     'rewind'),
+            (self.play_pause_button, 'play_pause'),
+            (self.fwd_button,        'fast_forward'),
+            (self.ch_up_button,      'channel_up'),
+            (self.ch_down_button,    'channel_down'),
+            (self.search_button,     'search'),
+            (self.keyboard_button,   'text'),
+        ]
+        for widget, action in widgets:
+            widget.set_visible(self.client.supports(action))
+
+        if not any(self.client.supports(a) for a in
+                   ('channel_up', 'channel_down', 'search', 'text')):
+            self.channel_row.set_visible(False)
+            self.channel_separator.set_visible(False)
+
+        # Roku ECP can tell us if the device is a TV; defer the check off
+        # the GTK thread and reveal channel ± buttons if it is.
+        from clicker.devices.roku import RokuClient
+        if isinstance(self.client, RokuClient):
+            threading.Thread(
+                target=self._refresh_roku_tv_capabilities, daemon=True
+            ).start()
+
+    def _refresh_roku_tv_capabilities(self) -> None:
+        from clicker.devices.roku import RokuClient
+        client = self.client
+        if not isinstance(client, RokuClient):
+            return
+        if client.fetch_is_tv():
+            GLib.idle_add(self._reveal_channel_buttons)
+
+    def _reveal_channel_buttons(self) -> None:
+        self.ch_up_button.set_visible(True)
+        self.ch_down_button.set_visible(True)
+        self.channel_row.set_visible(True)
+        self.channel_separator.set_visible(True)
 
     # ------------------------------------------------------------------ #
     # Key dispatch

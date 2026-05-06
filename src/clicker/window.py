@@ -54,9 +54,17 @@ class ClickerWindow(Adw.ApplicationWindow):
         self._discovery_page = ClickerDiscoveryPage()
         self._discovery_page.connect('device-selected', self._on_device_selected)
 
-        toolbar_view = Adw.ToolbarView()
         header = Adw.HeaderBar()
         header.set_show_back_button(False)
+
+        refresh_btn = Gtk.Button(icon_name='view-refresh-symbolic')
+        refresh_btn.set_tooltip_text('Search Again')
+        refresh_btn.connect(
+            'clicked', lambda *_: self._discovery_page.start_discovery()
+        )
+        header.pack_start(refresh_btn)
+
+        toolbar_view = Adw.ToolbarView()
         toolbar_view.add_top_bar(header)
         toolbar_view.set_content(self._discovery_page)
 
@@ -119,7 +127,20 @@ class ClickerWindow(Adw.ApplicationWindow):
 
         self._client = client
         self._settings.set_string('last-device', json.dumps(device.to_dict()))
+        self._remember_device(device)
         self._push_remote_page(device)
+
+    def _remember_device(self, device: StreamingDevice) -> None:
+        """Add *device* to the known-devices list, most recent first."""
+        try:
+            known = json.loads(self._settings.get_string('known-devices') or '[]')
+        except Exception:
+            known = []
+        key = (device.host, device.protocol.value)
+        known = [d for d in known
+                 if (d.get('host'), d.get('protocol')) != key]
+        known.insert(0, device.to_dict())
+        self._settings.set_string('known-devices', json.dumps(known))
 
     def _show_androidtv_pairing(self, device: StreamingDevice) -> None:
         from clicker.pages.dialogs.android_tv_pairing import ClickerAndroidTVPairingDialog
@@ -146,19 +167,13 @@ class ClickerWindow(Adw.ApplicationWindow):
         from clicker.pages.apps_page import ClickerAppsPage
 
         self._apps_loaded = False
-        stack = Adw.ViewStack()
-        self._apps_widget = ClickerAppsPage(self._client)
+        has_apps = self._client.supports('apps')
 
-        stack.add_titled_with_icon(ClickerRemotePage(self._client), 'remote',   'Remote',   'input-gaming-symbolic')
-        stack.add_titled_with_icon(self._apps_widget,               'channels', 'Channels', 'tv-symbolic')
-        stack.connect('notify::visible-child-name', self._on_tab_changed)
+        remote_widget = ClickerRemotePage(self._client)
+        window_title  = Adw.WindowTitle(title=device.name)
 
         header = Adw.HeaderBar()
         header.set_show_back_button(False)
-
-        switcher = Adw.ViewSwitcher(stack=stack, policy=Adw.ViewSwitcherPolicy.WIDE)
-        window_title = Adw.WindowTitle(title=device.name)
-        header.set_title_widget(switcher)
 
         menu = Gio.Menu()
         menu.append('Change Device',      'win.change-device')
@@ -166,23 +181,38 @@ class ClickerWindow(Adw.ApplicationWindow):
         menu.append('About Clicker',      'win.about')
         header.pack_end(Gtk.MenuButton(icon_name='open-menu-symbolic', menu_model=menu))
 
-        bottom_bar = Adw.ViewSwitcherBar(stack=stack)
-
         toolbar_view = Adw.ToolbarView()
         toolbar_view.add_top_bar(header)
-        toolbar_view.set_content(stack)
-        toolbar_view.add_bottom_bar(bottom_bar)
+
+        if has_apps:
+            self._apps_widget = ClickerAppsPage(self._client)
+            stack = Adw.ViewStack()
+            stack.add_titled_with_icon(remote_widget,      'remote',   'Remote',   'input-gaming-symbolic')
+            stack.add_titled_with_icon(self._apps_widget,  'channels', 'Channels', 'tv-symbolic')
+            stack.connect('notify::visible-child-name', self._on_tab_changed)
+
+            switcher = Adw.ViewSwitcher(stack=stack, policy=Adw.ViewSwitcherPolicy.WIDE)
+            header.set_title_widget(switcher)
+
+            bottom_bar = Adw.ViewSwitcherBar(stack=stack)
+            toolbar_view.set_content(stack)
+            toolbar_view.add_bottom_bar(bottom_bar)
+        else:
+            self._apps_widget = None
+            header.set_title_widget(window_title)
+            toolbar_view.set_content(remote_widget)
 
         bin_ = Adw.BreakpointBin()
         bin_.set_size_request(360, 200)
         bin_.set_child(toolbar_view)
 
-        narrow = Adw.Breakpoint.new(
-            Adw.BreakpointCondition.parse('max-width: 550sp')
-        )
-        narrow.add_setter(header, 'title-widget', window_title)
-        narrow.add_setter(bottom_bar, 'reveal', True)
-        bin_.add_breakpoint(narrow)
+        if has_apps:
+            narrow = Adw.Breakpoint.new(
+                Adw.BreakpointCondition.parse('max-width: 550sp')
+            )
+            narrow.add_setter(header, 'title-widget', window_title)
+            narrow.add_setter(bottom_bar, 'reveal', True)
+            bin_.add_breakpoint(narrow)
 
         page = Adw.NavigationPage(title=device.name, tag='remote')
         page.set_child(bin_)

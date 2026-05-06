@@ -84,11 +84,27 @@ class StreamingApp:
 
 
 class BaseClient(ABC):
+    # Maps abstract action strings to protocol-specific keys.
+    # Subclasses override; entries with a falsy value (None / '') count as
+    # unsupported so the UI can hide the corresponding button.
+    KEYMAP: dict[str, str | None] = {}
+
     def __init__(self, device: StreamingDevice) -> None:
         self.device = device
 
     @abstractmethod
     def keypress(self, action: str) -> None: ...
+
+    def supports(self, action: str) -> bool:
+        """Return True if this device meaningfully responds to *action*.
+
+        Two virtual actions augment the KEYMAP:
+          - ``text`` — device accepts arbitrary typed text (keyboard dialog)
+          - ``apps`` — device exposes an installed-apps list (Channels tab)
+        """
+        if action in ('text', 'apps'):
+            return False
+        return bool(self.KEYMAP.get(action))
 
     def get_apps(self) -> list[StreamingApp]:
         return []

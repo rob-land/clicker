@@ -79,6 +79,16 @@ class AndroidTVClient(BaseClient):
         self._remote = None
         self._connected = False
 
+    def supports(self, action: str) -> bool:
+        if action in ('text', 'apps'):
+            return True
+        if action in ('channel_up', 'channel_down'):
+            # Protocol can't tell a streamer from an Android TV-set, so hide
+            # the buttons unconditionally — d-pad inside live-TV apps still
+            # works.
+            return False
+        return super().supports(action)
+
     @property
     def library_available(self) -> bool:
         try:

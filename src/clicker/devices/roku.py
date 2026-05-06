@@ -19,6 +19,30 @@ from clicker.devices.base import BaseClient, StreamingApp, StreamingDevice
 class RokuClient(BaseClient):
     """Controls a Roku device via the ECP HTTP API."""
 
+    def __init__(self, device: StreamingDevice) -> None:
+        super().__init__(device)
+        # None = unknown until the first /query/device-info round-trip.
+        # Channel ± buttons stay hidden until this flips to True.
+        self._is_tv: Optional[bool] = None
+
+    def supports(self, action: str) -> bool:
+        if action in ('text', 'apps'):
+            return True
+        if action in ('channel_up', 'channel_down'):
+            return bool(self._is_tv)
+        return super().supports(action)
+
+    def fetch_is_tv(self) -> bool:
+        """Cache and return whether this Roku is a TV (vs. a streamer).
+
+        Blocks on a /query/device-info round-trip the first time. Safe to
+        call from a worker thread.
+        """
+        if self._is_tv is None:
+            info = self.get_device_info()
+            self._is_tv = info.get('is-tv', '').lower() == 'true'
+        return bool(self._is_tv)
+
     KEYMAP: dict[str, str] = {
         'up':             'Up',
         'down':           'Down',

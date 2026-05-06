@@ -4,63 +4,79 @@ using Adw 1;
 template $ClickerDiscoveryPage: Box {
   orientation: vertical;
 
-  Adw.StatusPage status_page {
-    vexpand: true;
-    title: _("Searching for Devices");
-    description: _("Make sure your device is on the same Wi-Fi network.");
+  Box search_indicator {
+    orientation: horizontal;
+    spacing: 8;
+    halign: center;
+    valign: start;
+    margin-top: 12;
+    margin-bottom: 6;
 
-    Box {
-      orientation: vertical;
-      spacing: 24;
-      margin-top: 24;
-      margin-bottom: 24;
+    Spinner spinner {
+      width-request: 16;
+      height-request: 16;
+    }
+
+    Label search_label {
+      label: _("Searching for devices…");
+
+      styles [
+        "caption",
+        "dim-label",
+      ]
+    }
+  }
+
+  ScrolledWindow list_scroll {
+    vexpand: true;
+    hscrollbar-policy: never;
+
+    Adw.Clamp {
+      maximum-size: 480;
       margin-start: 12;
       margin-end: 12;
+      margin-top: 6;
+      margin-bottom: 12;
 
-      Spinner spinner {
-        width-request: 48;
-        height-request: 48;
-        halign: center;
-      }
+      Box {
+        orientation: vertical;
+        spacing: 18;
 
-      Adw.Clamp {
-        maximum-size: 480;
-
-        ListBox device_list {
-          selection-mode: none;
+        Adw.PreferencesGroup known_group {
+          title: _("Previously Connected");
           visible: false;
+        }
 
-          styles [
-            "boxed-list",
-          ]
+        Adw.PreferencesGroup discovered_group {
+          title: _("Discovered");
+          visible: false;
         }
       }
     }
   }
 
-  Adw.Clamp manual_clamp {
-    maximum-size: 480;
-    margin-start: 12;
-    margin-end: 12;
-    margin-bottom: 24;
-
-    Adw.PreferencesGroup manual_group {
-      title: _("Add Device Manually");
-      visible: false;
-    }
+  Adw.StatusPage empty_state {
+    vexpand: true;
+    visible: false;
+    icon-name: "system-search-symbolic";
+    title: _("No Devices Found");
+    description: _("Make sure your device is on the same Wi-Fi network, or use the button below to add one manually.");
   }
 
-  Button retry_button {
-    label: _("Search Again");
-    visible: false;
+  Button add_manually_button {
     halign: center;
-    margin-bottom: 24;
+    margin-top: 6;
+    margin-bottom: 12;
+
+    child: Adw.ButtonContent {
+      icon-name: "list-add-symbolic";
+      label: _("Add Manually");
+    };
 
     styles [
       "pill",
     ]
 
-    clicked => $on_retry_clicked();
+    clicked => $on_add_manually_clicked();
   }
 }
-
