@@ -3,4 +3,4 @@ dialog_sources = files(
   'android_tv_pairing.py',
   'apple_tv_pairing.py',
 )
-install_data(dialog_sources, install_dir: pkgdatadir / 'clicker' / 'pages' / 'dialogs')
+python.install_sources(dialog_sources, subdir: 'clicker/pages/dialogs')

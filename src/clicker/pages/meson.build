@@ -4,6 +4,6 @@ pages_sources = files(
   'discovery_page.py',
   'remote_page.py',
 )
-install_data(pages_sources, install_dir: pkgdatadir / 'clicker' / 'pages')
+python.install_sources(pages_sources, subdir: 'clicker/pages')
 
 subdir('dialogs')

@@ -3,4 +3,4 @@ discovery_sources = files(
   'mdns.py',
   'ssdp.py',
 )
-install_data(discovery_sources, install_dir: pkgdatadir / 'clicker' / 'discovery')
+python.install_sources(discovery_sources, subdir: 'clicker/discovery')

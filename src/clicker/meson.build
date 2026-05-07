@@ -9,7 +9,7 @@ configure_file(
 )
 
 # const.py — baked-in install-time paths for use at runtime
-configure_file(
+const_py = configure_file(
   input:         'const.py.in',
   output:        'const.py',
   configuration: conf,
@@ -24,13 +24,7 @@ clicker_sources = files(
   'main.py',
   'window.py',
 )
-install_data(clicker_sources, install_dir: pkgdatadir / 'clicker')
-
-# Generated const.py lives in the build dir; install it alongside the rest
-install_data(
-  meson.current_build_dir() / 'const.py',
-  install_dir: pkgdatadir / 'clicker',
-)
+python.install_sources(clicker_sources + [const_py], subdir: 'clicker')
 
 subdir('devices')
 subdir('discovery')

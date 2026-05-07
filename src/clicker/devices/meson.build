@@ -5,4 +5,4 @@ device_sources = files(
   'base.py',
   'roku.py',
 )
-install_data(device_sources, install_dir: pkgdatadir / 'clicker' / 'devices')
+python.install_sources(device_sources, subdir: 'clicker/devices')
