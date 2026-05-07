@@ -3,9 +3,6 @@
 A native GNOME remote control application for Roku, Android TV, Google TV,
 and Apple TV streaming devices.
 
-> ⚠️ **Note:** This application was written entirely by [Claude.ai](https://claude.ai).
-> The authors apologise unreservedly for the AI slop. PRs welcome.
-
 ---
 
 ## Features
@@ -44,6 +41,13 @@ and Apple TV streaming devices.
 | Roku | ECP over HTTP | None — works out of the box |
 | Android TV / Google TV / NVIDIA Shield | Android TV Remote v2 | `pip install androidtvremote2` |
 | Apple TV (Not tested) | pyatv (`atvremote` CLI) | `pip install pyatv` |
+
+## How it was made
+
+> ⚠️ **Honest disclosure**: Every line of code in this project was written
+> by [Claude.ai](https://claude.ai) (Anthropic's AI assistant). I apologise
+> in advance for the AI slop. Pull requests that fix the inevitable weird
+> decisions are very welcome.
 
 ---
 
