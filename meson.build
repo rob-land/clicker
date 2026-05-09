@@ -9,7 +9,7 @@ gnome  = import('gnome')
 python = import('python').find_installation('python3', required: true)
 i18n   = import('i18n')
 
-application_id = 'land.rob.Clicker'
+application_id = 'land.rob.clicker'
 pkgdatadir     = get_option('prefix') / get_option('datadir') / meson.project_name()
 localedir      = get_option('prefix') / get_option('localedir')
 

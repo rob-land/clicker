@@ -1,7 +1,7 @@
 # Desktop file
 desktop_file = i18n.merge_file(
-  input:  'land.rob.Clicker.desktop.in',
-  output: 'land.rob.Clicker.desktop',
+  input:  'land.rob.clicker.desktop.in',
+  output: 'land.rob.clicker.desktop',
   type:   'desktop',
   po_dir: '../po',
   install: true,
@@ -15,8 +15,8 @@ endif
 
 # Appstream metainfo
 appstream_file = i18n.merge_file(
-  input:  'land.rob.Clicker.metainfo.xml.in',
-  output: 'land.rob.Clicker.metainfo.xml',
+  input:  'land.rob.clicker.metainfo.xml.in',
+  output: 'land.rob.clicker.metainfo.xml',
   po_dir: '../po',
   install: true,
   install_dir: get_option('datadir') / 'metainfo',
@@ -29,7 +29,7 @@ endif
 
 # GSettings schema
 install_data(
-  'land.rob.Clicker.gschema.xml',
+  'land.rob.clicker.gschema.xml',
   install_dir: get_option('datadir') / 'glib-2.0' / 'schemas',
 )
 
@@ -44,11 +44,11 @@ endif
 
 # Icons
 install_data(
-  'icons/hicolor/scalable/apps/land.rob.Clicker.svg',
+  'icons/hicolor/scalable/apps/land.rob.clicker.svg',
   install_dir: get_option('datadir') / 'icons' / 'hicolor' / 'scalable' / 'apps',
 )
 install_data(
-  'icons/hicolor/symbolic/apps/land.rob.Clicker-symbolic.svg',
+  'icons/hicolor/symbolic/apps/land.rob.clicker-symbolic.svg',
   install_dir: get_option('datadir') / 'icons' / 'hicolor' / 'symbolic' / 'apps',
 )
 

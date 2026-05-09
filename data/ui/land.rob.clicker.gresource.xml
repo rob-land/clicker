@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gresources>
-  <gresource prefix="/land/rob/Clicker">
+  <gresource prefix="/land/rob/clicker">
     <file preprocess="xml-stripblanks" alias="ui/window.ui">window.ui</file>
     <file preprocess="xml-stripblanks" alias="ui/discovery-page.ui">discovery-page.ui</file>
     <file preprocess="xml-stripblanks" alias="ui/remote-page.ui">remote-page.ui</file>

@@ -1,5 +1,5 @@
 {
-  "app-id": "land.rob.Clicker",
+  "app-id": "land.rob.clicker",
   "runtime": "org.gnome.Platform",
   "runtime-version": "50",
   "sdk": "org.gnome.Sdk",

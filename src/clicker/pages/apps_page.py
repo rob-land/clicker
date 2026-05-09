@@ -17,7 +17,7 @@ if TYPE_CHECKING:
     from clicker.devices.base import BaseClient, StreamingApp
 
 
-@Gtk.Template(resource_path='/land/rob/Clicker/ui/apps-page.ui')
+@Gtk.Template(resource_path='/land/rob/clicker/ui/apps-page.ui')
 class ClickerAppsPage(Gtk.Box):
     """Flow-box grid of installed channels / apps."""
 

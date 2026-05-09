@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
-  <schema id="land.rob.Clicker" path="/land/rob/Clicker/">
+  <schema id="land.rob.clicker" path="/land/rob/clicker/">
 
     <key name="last-device" type="s">
       <default>''</default>

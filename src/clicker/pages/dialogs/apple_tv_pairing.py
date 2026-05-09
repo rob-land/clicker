@@ -38,7 +38,7 @@ def _extract_credential(output: str) -> str:
     return m.group(1) if m else ''
 
 
-@Gtk.Template(resource_path='/land/rob/Clicker/ui/apple-tv-pairing-dialog.ui')
+@Gtk.Template(resource_path='/land/rob/clicker/ui/apple-tv-pairing-dialog.ui')
 class ClickerAppleTVPairingDialog(Adw.Dialog):
     """Walks the user through Apple TV pairing via pyatv's atvremote."""
 

@@ -33,12 +33,12 @@ jobs:
       - name: Build flatpak (x86_64)
         run: |
           flatpak-builder --user --repo=repo --force-clean _flatpak \
-            build-aux/flatpak/land.rob.Clicker.json
+            build-aux/flatpak/land.rob.clicker.json
 
       - name: Bundle
         run: |
           flatpak build-bundle --arch=x86_64 repo \
-            clicker-x86_64.flatpak land.rob.Clicker
+            clicker-x86_64.flatpak land.rob.clicker
 
       - name: Upload bundle as artifact
         uses: actions/upload-artifact@v4

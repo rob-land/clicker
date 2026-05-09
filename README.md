@@ -146,21 +146,21 @@ python3 fix-flatpak-deps.py build-aux/flatpak/python3-deps.json
 ### 4. Build and install
 
 ```sh
-flatpak-builder --install --user _flatpak build-aux/flatpak/land.rob.Clicker.json
+flatpak-builder --install --user _flatpak build-aux/flatpak/land.rob.clicker.json
 ```
 
 ### 5. Run
 
 ```sh
-flatpak run land.rob.Clicker
+flatpak run land.rob.clicker
 # or with debug output:
-flatpak run land.rob.Clicker --debug
+flatpak run land.rob.clicker --debug
 ```
 
 ### Rebuild after code changes
 
 ```sh
-flatpak-builder --install --user --force-clean _flatpak build-aux/flatpak/land.rob.Clicker.json
+flatpak-builder --install --user --force-clean _flatpak build-aux/flatpak/land.rob.clicker.json
 ```
 
 ---
@@ -225,7 +225,7 @@ flatpak-builder \
     --repo=repo \
     --force-clean \
     _flatpak_aarch64 \
-    build-aux/flatpak/land.rob.Clicker.json
+    build-aux/flatpak/land.rob.clicker.json
 ```
 
 ### 5. Export a bundle file
@@ -235,7 +235,7 @@ flatpak build-bundle \
     --arch=aarch64 \
     repo \
     clicker-aarch64.flatpak \
-    land.rob.Clicker
+    land.rob.clicker
 ```
 
 ### 6. Copy to the phone and install
@@ -254,7 +254,7 @@ flatpak install flathub org.gnome.Platform/aarch64/50
 flatpak install --user ~/clicker-aarch64.flatpak
 
 # Run
-flatpak run land.rob.Clicker
+flatpak run land.rob.clicker
 ```
 
 Alternatively, open the `.flatpak` file in a file manager or GNOME Software
@@ -304,7 +304,7 @@ Pass `--debug` to print verbose output to stderr:
 clicker --debug 2>&1 | tee clicker.log
 
 # Flatpak
-flatpak run land.rob.Clicker --debug 2>&1 | tee clicker.log
+flatpak run land.rob.clicker --debug 2>&1 | tee clicker.log
 ```
 
 Debug output includes event loop lifecycle, all Android TV pairing steps,
@@ -318,15 +318,15 @@ keypress dispatching, and full exception tracebacks.
 clicker/
 ├── meson.build                        Root build configuration
 ├── build-aux/flatpak/
-│   └── land.rob.Clicker.json          Flatpak manifest
+│   └── land.rob.clicker.json          Flatpak manifest
 ├── requirements.txt                   Python runtime dependencies
 ├── fix-flatpak-deps.py                Helper: replace tarballs with wheels
 ├── data/
 │   ├── meson.build
-│   ├── land.rob.Clicker.gresource.xml GResource manifest
-│   ├── land.rob.Clicker.gschema.xml   GSettings schema
-│   ├── land.rob.Clicker.desktop.in
-│   ├── land.rob.Clicker.metainfo.xml.in
+│   ├── land.rob.clicker.gresource.xml GResource manifest
+│   ├── land.rob.clicker.gschema.xml   GSettings schema
+│   ├── land.rob.clicker.desktop.in
+│   ├── land.rob.clicker.metainfo.xml.in
 │   ├── icons/
 │   └── ui/                            GTK4 UI template files
 │       ├── window.ui

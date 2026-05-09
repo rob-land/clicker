@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>land.rob.Clicker</id>
+  <id>land.rob.clicker</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
 
@@ -22,7 +22,7 @@
     </ul>
   </description>
 
-  <launchable type="desktop-id">land.rob.Clicker.desktop</launchable>
+  <launchable type="desktop-id">land.rob.clicker.desktop</launchable>
 
   <url type="homepage">https://github.com/example/clicker</url>
   <url type="bugtracker">https://github.com/example/clicker/issues</url>

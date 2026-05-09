@@ -12,7 +12,7 @@ from clicker.devices import DeviceProtocol, StreamingDevice, make_client
 from clicker.devices.android_tv import AndroidTVClient
 
 
-@Gtk.Template(resource_path='/land/rob/Clicker/ui/window.ui')
+@Gtk.Template(resource_path='/land/rob/clicker/ui/window.ui')
 class ClickerWindow(Adw.ApplicationWindow):
     __gtype_name__ = 'ClickerWindow'
 
@@ -40,7 +40,7 @@ class ClickerWindow(Adw.ApplicationWindow):
             self.add_action(action)
 
     def _on_help_overlay(self, *_) -> None:
-        builder = Gtk.Builder.new_from_resource('/land/rob/Clicker/ui/help-overlay.ui')
+        builder = Gtk.Builder.new_from_resource('/land/rob/clicker/ui/help-overlay.ui')
         overlay = builder.get_object('help_overlay')
         overlay.set_transient_for(self)
         overlay.present()

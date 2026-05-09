@@ -53,13 +53,13 @@ for that architecture automatically, including compiled packages like
 ## x86_64 build (local install)
 
 ```sh
-flatpak-builder --install --user _flatpak build-aux/flatpak/land.rob.Clicker.json
-flatpak run land.rob.Clicker
+flatpak-builder --install --user _flatpak build-aux/flatpak/land.rob.clicker.json
+flatpak run land.rob.clicker
 ```
 
 Clean rebuild:
 ```sh
-flatpak-builder --install --user --force-clean _flatpak build-aux/flatpak/land.rob.Clicker.json
+flatpak-builder --install --user --force-clean _flatpak build-aux/flatpak/land.rob.clicker.json
 ```
 
 ---
@@ -101,14 +101,14 @@ flatpak-builder \
   --repo=repo \
   --force-clean \
   _flatpak_aarch64 \
-  build-aux/flatpak/land.rob.Clicker.json
+  build-aux/flatpak/land.rob.clicker.json
 
 # 3. Export a self-contained bundle file
 flatpak build-bundle \
   --arch=aarch64 \
   repo \
   clicker-aarch64.flatpak \
-  land.rob.Clicker
+  land.rob.clicker
 ```
 
 ### Install on the phone
@@ -127,7 +127,7 @@ flatpak install flathub org.gnome.Platform/aarch64/50
 flatpak install --user ~/clicker-aarch64.flatpak
 
 # Run
-flatpak run land.rob.Clicker
+flatpak run land.rob.clicker
 ```
 
 Or simply open the `.flatpak` file in a file manager / GNOME Software.

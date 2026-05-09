@@ -20,7 +20,7 @@ if TYPE_CHECKING:
     from clicker.devices.base import BaseClient
 
 
-@Gtk.Template(resource_path='/land/rob/Clicker/ui/remote-page.ui')
+@Gtk.Template(resource_path='/land/rob/clicker/ui/remote-page.ui')
 class ClickerRemotePage(Gtk.Box):
     """Scrollable remote-control widget backed by a BaseClient."""
 

@@ -71,7 +71,7 @@ class _DeviceRow(Adw.ActionRow):
             self.add_css_class('dim-label')
 
 
-@Gtk.Template(resource_path='/land/rob/Clicker/ui/discovery-page.ui')
+@Gtk.Template(resource_path='/land/rob/clicker/ui/discovery-page.ui')
 class ClickerDiscoveryPage(Gtk.Box):
     __gtype_name__ = 'ClickerDiscoveryPage'
     __gsignals__ = {

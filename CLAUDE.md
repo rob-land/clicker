@@ -2,7 +2,7 @@
 
 ## What this project is
 
-A native GNOME remote control application for Roku, Android TV/Google TV/NVIDIA Shield, and Apple TV streaming devices. App ID: `land.rob.Clicker`.
+A native GNOME remote control application for Roku, Android TV/Google TV/NVIDIA Shield, and Apple TV streaming devices. App ID: `land.rob.clicker`.
 
 Written entirely by Claude. PRs welcome.
 
@@ -26,7 +26,7 @@ modules; the launcher (`<project>.in`) is the single declaration site.
 - **Language**: Python 3.10+
 - **UI toolkit**: GTK4 + libadwaita (PyGObject / GObject Introspection), with Blueprint (`.blp`) UI templates compiled to `.ui` at build time
 - **Build system**: Meson + Ninja
-- **Packaging**: Flatpak (manifest: `build-aux/flatpak/land.rob.Clicker.json`)
+- **Packaging**: Flatpak (manifest: `build-aux/flatpak/land.rob.clicker.json`)
 - **Async**: `asyncio` background event loop (`src/async_loop.py`) for device communication
 - **GNOME Platform**: 50
 
@@ -108,12 +108,12 @@ root.
 python3 fix-flatpak-deps.py build-aux/flatpak/python3-deps.json
 
 # Build per arch
-flatpak-builder --arch=x86_64  --repo=repo --force-clean _flatpak_x86_64  build-aux/flatpak/land.rob.Clicker.json
-flatpak-builder --arch=aarch64 --repo=repo --force-clean _flatpak_aarch64 build-aux/flatpak/land.rob.Clicker.json
+flatpak-builder --arch=x86_64  --repo=repo --force-clean _flatpak_x86_64  build-aux/flatpak/land.rob.clicker.json
+flatpak-builder --arch=aarch64 --repo=repo --force-clean _flatpak_aarch64 build-aux/flatpak/land.rob.clicker.json
 
 # Bundle
-flatpak build-bundle --arch=x86_64  repo clicker-x86_64.flatpak  land.rob.Clicker
-flatpak build-bundle --arch=aarch64 repo clicker-aarch64.flatpak land.rob.Clicker
+flatpak build-bundle --arch=x86_64  repo clicker-x86_64.flatpak  land.rob.clicker
+flatpak build-bundle --arch=aarch64 repo clicker-aarch64.flatpak land.rob.clicker
 ```
 
 ### Phone install (FuriOS / Phosh / postmarketOS)
@@ -128,7 +128,7 @@ ssh <user>@<phone-ip> 'flatpak install --user --noninteractive --bundle clicker-
 - UI is defined in Blueprint files under `data/ui/*.blp`, compiled to `.ui` at build time and bundled via GResource. Keep logic in Python, layout in `.blp`.
 - `const.py.in` is processed by Meson at build time to produce `const.py` with real install paths.
 - Debug output is gated behind `--debug` flag; see `src/debug.py`.
-- GSettings schema: `land.rob.Clicker.gschema.xml` — used for persistent last device.
+- GSettings schema: `land.rob.clicker.gschema.xml` — used for persistent last device.
 - `fix-flatpak-deps.py` replaces PyPI source tarballs (e.g. `cryptography`) with pre-built wheels so no Rust toolchain is needed inside the Flatpak build sandbox. By default emits wheels for both x86_64 and aarch64 with `only-arches` filters; pass `--arch x86_64` (or `aarch64`) for a single-arch manifest. Idempotent — safe to re-run.
 
 ## Things to watch out for

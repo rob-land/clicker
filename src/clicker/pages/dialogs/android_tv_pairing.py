@@ -19,7 +19,7 @@ from clicker import debug
 from clicker.devices.base import StreamingDevice
 
 
-@Gtk.Template(resource_path='/land/rob/Clicker/ui/android-tv-pairing-dialog.ui')
+@Gtk.Template(resource_path='/land/rob/clicker/ui/android-tv-pairing-dialog.ui')
 class ClickerAndroidTVPairingDialog(Adw.Dialog):
     """Walks the user through Android TV pairing."""
 
