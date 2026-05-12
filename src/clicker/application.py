@@ -7,8 +7,7 @@ from gi.repository import Adw, Gio, GLib
 from clicker.const import APP_ID, APP_NAME
 
 
-class ClickerApp(Adw.Application):
-    __gtype_name__ = 'ClickerApp'
+class ClickerApplication(Adw.Application):
 
     def __init__(self) -> None:
         super().__init__(
@@ -16,7 +15,6 @@ class ClickerApp(Adw.Application):
             flags=Gio.ApplicationFlags.DEFAULT_FLAGS,
         )
         GLib.set_application_name(APP_NAME)
-        self.connect('activate', self._on_activate)
 
         self.set_accels_for_action('win.show-help-overlay', ['<Control>question'])
         self.set_accels_for_action('app.quit',              ['<Control>q'])
@@ -26,10 +24,10 @@ class ClickerApp(Adw.Application):
         self.add_action(quit_action)
 
     # ------------------------------------------------------------------
-    def _on_activate(self, app: 'ClickerApp') -> None:
+    def do_activate(self) -> None:
         win = self.get_active_window()
         if win is None:
             # Import here so GResource is already registered
             from clicker.window import ClickerWindow
-            win = ClickerWindow(application=app)
+            win = ClickerWindow(application=self)
         win.present()

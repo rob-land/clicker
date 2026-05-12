@@ -20,7 +20,7 @@ clicker_sources = files(
   '__init__.py',
   'application.py',
   'async_loop.py',
-  'debug.py',
+  'logging_setup.py',
   'main.py',
   'window.py',
 )

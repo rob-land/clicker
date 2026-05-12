@@ -13,10 +13,14 @@ import urllib.parse
 
 from gi.repository import GLib as _GLib
 
-from clicker import debug
+
 from clicker.async_loop import run_async
 from clicker.const import APP_NAME
 from clicker.devices.base import BaseClient, StreamingApp, StreamingDevice
+
+import logging
+
+log = logging.getLogger(__name__)
 
 # Cert files stored in the user data dir — writable in Flatpak and system installs
 _DATA_DIR  = os.path.join(_GLib.get_user_data_dir(), 'clicker')
@@ -100,7 +104,7 @@ class AndroidTVClient(BaseClient):
     @property
     def is_paired(self) -> bool:
         exists = os.path.exists(_CERT_FILE) and os.path.exists(_KEY_FILE)
-        debug.log(f'android_tv: is_paired={exists} (cert={_CERT_FILE})')
+        log.debug(f'android_tv: is_paired={exists} (cert={_CERT_FILE})')
         return exists
 
     def _new_remote(self):
@@ -111,7 +115,7 @@ class AndroidTVClient(BaseClient):
         """
         from androidtvremote2 import AndroidTVRemote
         loop = asyncio.get_event_loop()
-        debug.log(f'android_tv: creating AndroidTVRemote on loop {id(loop)} '
+        log.debug(f'android_tv: creating AndroidTVRemote on loop {id(loop)} '
                   f'host={self.device.host} cert={_CERT_FILE}')
         return AndroidTVRemote(
             client_name=APP_NAME,
@@ -125,51 +129,51 @@ class AndroidTVClient(BaseClient):
     # ------------------------------------------------------------------
 
     async def _coro_start_pairing(self):
-        debug.log('android_tv: _coro_start_pairing started')
+        log.debug('android_tv: _coro_start_pairing started')
         os.makedirs(_DATA_DIR, exist_ok=True)
         remote = self._new_remote()
-        debug.log('android_tv: generating cert if missing')
+        log.debug('android_tv: generating cert if missing')
         await remote.async_generate_cert_if_missing()
-        debug.log('android_tv: starting pairing handshake')
+        log.debug('android_tv: starting pairing handshake')
         await remote.async_start_pairing()
-        debug.log('android_tv: pairing handshake started — TV should show PIN')
+        log.debug('android_tv: pairing handshake started — TV should show PIN')
         return remote
 
     def start_pairing_sync(self):
         """Start the pairing handshake. TV will display a PIN. Blocks."""
-        debug.log('android_tv: start_pairing_sync called')
+        log.debug('android_tv: start_pairing_sync called')
         return run_async(self._coro_start_pairing()).result(timeout=20)
 
     @staticmethod
     def finish_pairing_sync(remote, pin: str) -> None:
         """Complete pairing with the PIN shown on the TV. Blocks."""
-        debug.log(f'android_tv: finish_pairing_sync pin={pin!r}')
+        log.debug(f'android_tv: finish_pairing_sync pin={pin!r}')
         run_async(remote.async_finish_pairing(pin)).result(timeout=15)
-        debug.log('android_tv: pairing complete')
+        log.debug('android_tv: pairing complete')
 
     # ------------------------------------------------------------------
     # Connection
     # ------------------------------------------------------------------
 
     async def _coro_connect(self) -> None:
-        debug.log('android_tv: _coro_connect started')
+        log.debug('android_tv: _coro_connect started')
         self._remote = self._new_remote()
         await self._remote.async_connect()
         self._connected = True
-        debug.log('android_tv: connected successfully')
+        log.debug('android_tv: connected successfully')
 
     def connect_sync(self) -> None:
         """Open the control connection. Raises CannotConnect / InvalidAuth."""
-        debug.log('android_tv: connect_sync called')
+        log.debug('android_tv: connect_sync called')
         run_async(self._coro_connect()).result(timeout=10)
 
     def disconnect(self) -> None:
-        debug.log('android_tv: disconnect called')
+        log.debug('android_tv: disconnect called')
         if self._remote:
             try:
                 run_async(self._remote.async_disconnect())
             except Exception as exc:
-                debug.exception('android_tv: disconnect error', exc)
+                log.exception('android_tv: disconnect error')
         self._connected = False
         self._remote = None
 
@@ -179,7 +183,7 @@ class AndroidTVClient(BaseClient):
 
     def keypress(self, action: str) -> None:
         if not self._connected or self._remote is None:
-            debug.log(f'android_tv: keypress dropped (not connected): {action}')
+            log.debug(f'android_tv: keypress dropped (not connected): {action}')
             return
         try:
             if action.startswith('digit_'):
@@ -189,10 +193,10 @@ class AndroidTVClient(BaseClient):
             else:
                 kc = self.KEYMAP.get(action)
                 if kc:
-                    debug.log(f'android_tv: keypress {action} -> {kc}')
+                    log.debug(f'android_tv: keypress {action} -> {kc}')
                     self._remote.send_key_command(kc)
         except Exception as exc:
-            debug.exception(f'android_tv: keypress error ({action})', exc)
+            log.exception(f'android_tv: keypress error ({action})')
             self._connected = False
 
     def get_apps(self) -> list[StreamingApp]:
@@ -202,7 +206,7 @@ class AndroidTVClient(BaseClient):
         if not self._connected or self._remote is None:
             return
         try:
-            debug.log(f'android_tv: launching {app_id}')
+            log.debug(f'android_tv: launching {app_id}')
             self._remote.send_launch_app_command(app_id)
         except Exception as exc:
-            debug.exception(f'android_tv: launch error ({app_id})', exc)
+            log.exception(f'android_tv: launch error ({app_id})')

@@ -15,8 +15,12 @@ from typing import Callable
 
 from gi.repository import Adw, GLib, Gtk
 
-from clicker import debug
+
 from clicker.devices.base import StreamingDevice
+
+import logging
+
+log = logging.getLogger(__name__)
 
 
 @Gtk.Template(resource_path='/land/rob/clicker/ui/android-tv-pairing-dialog.ui')
@@ -73,13 +77,13 @@ class ClickerAndroidTVPairingDialog(Adw.Dialog):
 
         def _start() -> None:
             try:
-                debug.log('pairing_dialog: calling start_pairing_sync')
+                log.debug('pairing_dialog: calling start_pairing_sync')
                 remote = client.start_pairing_sync()
                 self._remote = remote
-                debug.log('pairing_dialog: start_pairing_sync returned OK')
+                log.debug('pairing_dialog: start_pairing_sync returned OK')
                 GLib.idle_add(self._show_pin_entry)
             except Exception as exc:
-                debug.exception('pairing_dialog: start_pairing_sync failed', exc)
+                log.exception('pairing_dialog: start_pairing_sync failed')
                 GLib.idle_add(self._set_error, str(exc))
 
         threading.Thread(target=_start, daemon=True).start()
@@ -98,13 +102,13 @@ class ClickerAndroidTVPairingDialog(Adw.Dialog):
 
         def _finish() -> None:
             try:
-                debug.log(f'pairing_dialog: calling finish_pairing_sync pin={pin!r}')
+                log.debug(f'pairing_dialog: calling finish_pairing_sync pin={pin!r}')
                 from clicker.devices.android_tv import AndroidTVClient
                 AndroidTVClient.finish_pairing_sync(remote, pin)
-                debug.log('pairing_dialog: finish_pairing_sync returned OK')
+                log.debug('pairing_dialog: finish_pairing_sync returned OK')
                 GLib.idle_add(self._pairing_done)
             except Exception as exc:
-                debug.exception('pairing_dialog: finish_pairing_sync failed', exc)
+                log.exception('pairing_dialog: finish_pairing_sync failed')
                 GLib.idle_add(
                     self._set_error,
                     f'Pairing failed: {exc}\n\nTry again with the correct PIN.',

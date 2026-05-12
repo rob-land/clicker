@@ -13,7 +13,10 @@ import asyncio
 import threading
 from typing import Optional
 
-from clicker import debug
+import logging
+
+log = logging.getLogger(__name__)
+
 
 _loop:   Optional[asyncio.AbstractEventLoop] = None
 _thread: Optional[threading.Thread]          = None
@@ -23,9 +26,9 @@ _lock = threading.Lock()
 def _run_loop(loop: asyncio.AbstractEventLoop) -> None:
     """Thread target: set the loop as current for this thread, then run it."""
     asyncio.set_event_loop(loop)
-    debug.log('async_loop: background event loop started')
+    log.debug('async_loop: background event loop started')
     loop.run_forever()
-    debug.log('async_loop: background event loop stopped')
+    log.debug('async_loop: background event loop stopped')
 
 
 def get_loop() -> asyncio.AbstractEventLoop:
@@ -41,7 +44,7 @@ def get_loop() -> asyncio.AbstractEventLoop:
                 name='clicker-async',
             )
             _thread.start()
-            debug.log(f'async_loop: started thread {_thread.name}')
+            log.debug(f'async_loop: started thread {_thread.name}')
     return _loop
 
 
@@ -51,5 +54,5 @@ def run_async(coro) -> 'asyncio.Future':
     Returns a concurrent.futures.Future; call .result(timeout=N) to block.
     """
     loop = get_loop()
-    debug.log(f'async_loop: scheduling coroutine {coro.__qualname__}')
+    log.debug(f'async_loop: scheduling coroutine {coro.__qualname__}')
     return asyncio.run_coroutine_threadsafe(coro, loop)

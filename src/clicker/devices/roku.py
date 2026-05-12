@@ -12,8 +12,12 @@ from typing import Optional
 
 from gi.repository import GdkPixbuf
 
-from clicker import debug
+
 from clicker.devices.base import BaseClient, StreamingApp, StreamingDevice
+
+import logging
+
+log = logging.getLogger(__name__)
 
 
 class RokuClient(BaseClient):
@@ -99,7 +103,7 @@ class RokuClient(BaseClient):
                 if key:
                     self._post(f'/keypress/{key}')
         except Exception as exc:
-            debug.exception(f'roku: keypress error ({action})', exc)
+            log.exception(f'roku: keypress error ({action})')
 
     def get_apps(self) -> list[StreamingApp]:
         root = ET.fromstring(self._get('/query/apps'))
@@ -117,7 +121,7 @@ class RokuClient(BaseClient):
         try:
             self._post(f'/launch/{app_id}')
         except Exception as exc:
-            debug.exception('roku: launch error', exc)
+            log.exception('roku: launch error')
 
     def ping(self) -> bool:
         try:
