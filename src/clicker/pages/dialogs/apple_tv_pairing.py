@@ -62,8 +62,11 @@ class ClickerAppleTVPairingDialog(Adw.Dialog):
         self._proc: subprocess.Popen | None = None
         self._atv_proto = device.extra.get('atv_protocol', 'companion')
 
+        # device.name comes from the Apple TV's mDNS broadcast —
+        # escape it before interpolating into a markup string or any
+        # device with `&`, `<`, or `>` in its name breaks Pango parsing.
         self.status_label.set_markup(
-            f'Pair <b>Clicker</b> with <b>{device.name}</b>.\n\n'
+            f'Pair <b>Clicker</b> with <b>{GLib.markup_escape_text(device.name)}</b>.\n\n'
             'A PIN will appear on your Apple TV.'
         )
 
@@ -195,7 +198,9 @@ class ClickerAppleTVPairingDialog(Adw.Dialog):
     def _set_error(self, message: str) -> None:
         self.spinner.stop()
         self.spinner.set_visible(False)
-        self.status_label.set_markup(f'<b>Error:</b> {message}')
+        self.status_label.set_markup(
+            f'<b>Error:</b> {GLib.markup_escape_text(message)}'
+        )
         self.start_button.set_visible(True)
         self.pin_row.set_visible(False)
         self.pin_row.set_sensitive(True)

@@ -46,8 +46,11 @@ class ClickerAndroidTVPairingDialog(Adw.Dialog):
         self._on_paired = on_paired
         self._remote    = None   # androidtvremote2 instance during pairing
 
+        # device.name comes from the TV's mDNS broadcast — escape it
+        # before interpolating into a markup string or a "Living Room
+        # (Den & Office)" device breaks Pango's parser.
         self.status_label.set_markup(
-            f'Pair <b>Clicker</b> with <b>{device.name}</b>.\n\n'
+            f'Pair <b>Clicker</b> with <b>{GLib.markup_escape_text(device.name)}</b>.\n\n'
             'A PIN will appear on your TV screen.'
         )
 
@@ -141,7 +144,9 @@ class ClickerAndroidTVPairingDialog(Adw.Dialog):
     def _set_error(self, message: str) -> None:
         self.spinner.stop()
         self.spinner.set_visible(False)
-        self.status_label.set_markup(f'<b>Error:</b> {message}')
+        self.status_label.set_markup(
+            f'<b>Error:</b> {GLib.markup_escape_text(message)}'
+        )
         self.start_button.set_visible(True)
         self.pin_row.set_visible(False)
         self.pin_row.set_sensitive(True)
