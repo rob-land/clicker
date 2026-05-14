@@ -14,6 +14,7 @@ Service types:
 
 from __future__ import annotations
 
+import logging
 import threading
 import time
 from typing import Callable
@@ -21,6 +22,8 @@ from typing import Callable
 from gi.repository import GLib
 
 from clicker.devices.base import DeviceProtocol, StreamingDevice
+
+log = logging.getLogger(__name__)
 
 _SERVICES: list[tuple[str, DeviceProtocol, str | None]] = [
     ('_androidtvremote2._tcp.local.', DeviceProtocol.ANDROID_TV, None),
@@ -77,7 +80,11 @@ def _run(
     try:
         from zeroconf import ServiceBrowser, ServiceListener, Zeroconf
     except ImportError:
-        print('zeroconf library not found — install with: pip install zeroconf')
+        # Print would be invisible under Flatpak's captured stdout;
+        # log.warning lands in the rotating log file where users
+        # actually look when discovery comes up empty.
+        log.warning('zeroconf library not found — '
+                    'install with: pip install zeroconf')
         GLib.idle_add(callback, [], True)
         return
 
