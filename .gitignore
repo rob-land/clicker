@@ -13,6 +13,7 @@ __pycache__/
 dist/
 .eggs/
 *.swp
+*.bak
 *.swo
 .DS_Store
 
