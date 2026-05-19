@@ -4,7 +4,9 @@
 
 A native GNOME remote control application for Roku, Android TV/Google TV/NVIDIA Shield, and Apple TV streaming devices. App ID: `land.rob.clicker`.
 
-Written entirely by Claude. PRs welcome.
+## Code quality
+
+A core goal is well-structured, readable code that follows idiomatic Python (PEP 8) and GNOME / libadwaita conventions; the cohort-shared [`STYLE_GUIDE.md`](STYLE_GUIDE.md) layers on top. When existing code doesn't meet that bar, refactor rather than perpetuate the pattern.
 
 ## Before making changes
 
