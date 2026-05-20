@@ -22,8 +22,6 @@ log = logging.getLogger(__name__)
 
 def main() -> int:
     configure_logging()
-    # Strip --debug before GTK sees argv (GTK rejects its own unknown flags)
-    args = [a for a in sys.argv[1:] if a != '--debug']
 
     log.info('main: starting %s', APP_NAME)
     log.debug('main: Python %s', sys.version)
@@ -36,4 +34,4 @@ def main() -> int:
 
     from clicker.application import ClickerApplication
     app = ClickerApplication()
-    return app.run([sys.argv[0]] + args)
+    return app.run(sys.argv)

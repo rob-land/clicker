@@ -18,6 +18,13 @@ class ClickerApplication(Adw.Application):
         GLib.set_application_name(APP_NAME)
         self.runner: AsyncRunner | None = None
 
+        # Registered so --help lists it and GApplication accepts the flag;
+        # the actual log-level decision happens earlier in configure_logging().
+        self.add_main_option(
+            "debug", ord("d"), GLib.OptionFlags.NONE, GLib.OptionArg.NONE,
+            "Enable debug logging", None,
+        )
+
         self.set_accels_for_action('win.show-help-overlay', ['<Control>question'])
         self.set_accels_for_action('app.quit',              ['<Control>q'])
 
