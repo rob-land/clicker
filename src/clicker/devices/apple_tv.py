@@ -83,11 +83,17 @@ class AppleTVClient(BaseClient):
         if not self._atvremote:
             return
         cmd_name = self.KEYMAP.get(action)
-        if cmd_name:
-            try:
-                subprocess.run(self._build_cmd(cmd_name), capture_output=True, timeout=6)
-            except Exception as exc:
-                log.exception(f'apple_tv: keypress error ({action})')
+        if not cmd_name:
+            return
+        try:
+            result = subprocess.run(
+                self._build_cmd(cmd_name), capture_output=True, timeout=6,
+            )
+            if result.returncode != 0:
+                self._notify_disconnect()
+        except Exception:
+            log.exception(f'apple_tv: keypress error ({action})')
+            self._notify_disconnect()
 
     def get_apps(self) -> list[StreamingApp]:
         if not self._atvremote or not self.is_paired:
@@ -122,4 +128,12 @@ class AppleTVClient(BaseClient):
             return result.returncode == 0
         except Exception:
             log.exception('apple_tv: launch error')
+            self._notify_disconnect()
             return False
+
+    def reconnect(self) -> bool:
+        # Stateless backend (subprocess-per-call). Clear the flag and let
+        # the next keypress prove reachability — if it still fails,
+        # _notify_disconnect fires again.
+        self._connected = True
+        return True

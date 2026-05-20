@@ -11,7 +11,6 @@ import asyncio
 import json
 import os
 import urllib.parse
-from collections.abc import Callable
 
 from gi.repository import GLib as _GLib
 from gi.repository import Gio
@@ -86,7 +85,7 @@ COMMON_APPS: list[StreamingApp] = sorted([
     StreamingApp('com.spotify.tv.android',             'Spotify'),
     StreamingApp('com.tubitv',                         'Tubi'),
     StreamingApp('com.crunchyroll.crunchyroid',        'Crunchyroll'),
-    StreamingApp('com.kodi',                           'Kodi'),
+    StreamingApp('org.xbmc.kodi',                      'Kodi'),
     StreamingApp('org.videolan.vlc',                   'VLC'),
     StreamingApp('com.android.vending',                'Play Store'),
 ], key=lambda a: a.name.lower())
@@ -124,8 +123,8 @@ class AndroidTVClient(BaseClient):
     def __init__(self, device: StreamingDevice) -> None:
         super().__init__(device)
         self._remote = None
+        # Stateful protocol: need an explicit connect_sync() before sends.
         self._connected = False
-        self.on_disconnect: Callable[[], None] | None = None
 
     def supports(self, action: str) -> bool:
         if action in ('text', 'apps'):
@@ -221,18 +220,20 @@ class AndroidTVClient(BaseClient):
         log.debug('android_tv: disconnect called')
         if self._remote:
             try:
-                run_async(self._remote.async_disconnect())
-            except Exception as exc:
+                run_async(self._remote.async_disconnect()).result(timeout=2)
+            except Exception:
                 log.exception('android_tv: disconnect error')
         self._connected = False
         self._remote = None
 
-    def _notify_disconnect(self) -> None:
-        if not self._connected:
-            return
-        self._connected = False
-        if self.on_disconnect is not None:
-            _GLib.idle_add(self.on_disconnect)
+    def reconnect(self) -> bool:
+        try:
+            self.disconnect()
+            self.connect_sync()
+            return True
+        except Exception:
+            log.exception('android_tv: reconnect failed')
+            return False
 
     # ------------------------------------------------------------------
     # BaseClient interface

@@ -14,6 +14,7 @@ Abstract action strings:
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Optional
@@ -97,9 +98,33 @@ class BaseClient(ABC):
 
     def __init__(self, device: StreamingDevice) -> None:
         self.device = device
+        # True until a network operation has failed; flipping to False
+        # surfaces a "Lost connection" toast via on_disconnect. Stateful
+        # subclasses (AndroidTVClient) override the initial value.
+        self._connected: bool = True
+        self.on_disconnect: Callable[[], None] | None = None
 
     @abstractmethod
     def keypress(self, action: str) -> None: ...
+
+    def _notify_disconnect(self) -> None:
+        """Fire on_disconnect at most once until reconnect() succeeds."""
+        if not self._connected:
+            return
+        self._connected = False
+        if self.on_disconnect is not None:
+            from gi.repository import GLib
+            GLib.idle_add(self.on_disconnect)
+
+    def reconnect(self) -> bool:
+        """Try to restore connectivity. True on success.
+
+        Default uses ping(); stateful subclasses override.
+        """
+        if self.ping():
+            self._connected = True
+            return True
+        return False
 
     def supports(self, action: str) -> bool:
         """Return True if this device meaningfully responds to *action*.

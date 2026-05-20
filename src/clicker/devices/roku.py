@@ -104,8 +104,9 @@ class RokuClient(BaseClient):
                 key = self.KEYMAP.get(action)
                 if key:
                     self._post(f'/keypress/{key}')
-        except Exception as exc:
+        except Exception:
             log.exception(f'roku: keypress error ({action})')
+            self._notify_disconnect()
 
     def get_apps(self) -> list[StreamingApp]:
         root = ET.fromstring(self._get('/query/apps'))
@@ -125,6 +126,7 @@ class RokuClient(BaseClient):
             return True
         except Exception:
             log.exception('roku: launch error')
+            self._notify_disconnect()
             return False
 
     def ping(self) -> bool:

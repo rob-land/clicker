@@ -177,24 +177,59 @@ class ClickerWindow(Adw.ApplicationWindow):
         self._clear_connect_state()
         self._client = client
         self._disconnect_notified = False
-        if isinstance(client, AndroidTVClient):
-            self._wire_android_tv_disconnect(client, device)
+        self._wire_disconnect(client, device)
         self._settings.set_string('last-device', json.dumps(device.to_dict()))
         self._remember_device(device)
         self._push_remote_page(device)
 
-    def _wire_android_tv_disconnect(
-        self, client: AndroidTVClient, device: StreamingDevice,
+    def _wire_disconnect(
+        self, client: BaseClient, device: StreamingDevice,
     ) -> None:
         def on_disconnect() -> None:
             if self._client is not client or self._disconnect_notified:
                 return
             self._disconnect_notified = True
-            self.toast(
-                _('Lost connection to {name}').format(name=device.name)
-            )
+            self._show_lost_connection_toast(client, device)
 
         client.on_disconnect = on_disconnect
+
+    def _show_lost_connection_toast(
+        self, client: BaseClient, device: StreamingDevice,
+    ) -> None:
+        toast = Adw.Toast(
+            title=_('Lost connection to {name}').format(name=device.name),
+            button_label=_('Reconnect'),
+            timeout=0,
+        )
+        toast.connect(
+            'button-clicked',
+            lambda *_: self._reconnect(client, device),
+        )
+        self.toast_overlay.add_toast(toast)
+
+    def _reconnect(
+        self, client: BaseClient, device: StreamingDevice,
+    ) -> None:
+        if self._client is not client:
+            return
+        self.toast(_('Reconnecting to {name}…').format(name=device.name))
+
+        def _worker() -> None:
+            ok = client.reconnect()
+            GLib.idle_add(self._reconnect_finished, client, device, ok)
+
+        threading.Thread(target=_worker, daemon=True).start()
+
+    def _reconnect_finished(
+        self, client: BaseClient, device: StreamingDevice, ok: bool,
+    ) -> None:
+        if self._client is not client:
+            return
+        self._disconnect_notified = False
+        if ok:
+            self.toast(_('Reconnected to {name}').format(name=device.name))
+        else:
+            self._show_lost_connection_toast(client, device)
 
     def _remember_device(self, device: StreamingDevice) -> None:
         """Add *device* to the known-devices list, most recent first."""

@@ -20,6 +20,22 @@ if TYPE_CHECKING:
     from clicker.devices.base import BaseClient
 
 
+def _propagate_tooltip_to_accessibility(widget: Gtk.Widget) -> None:
+    """Use tooltip text as the accessible label for icon-only widgets.
+
+    GTK4 doesn't auto-derive an accessible *name* from tooltip-text
+    (only the accessible description), so screen readers announce
+    icon-only buttons as "button" without this.
+    """
+    tooltip = widget.get_tooltip_text()
+    if tooltip:
+        widget.update_property([Gtk.AccessibleProperty.LABEL], [tooltip])
+    child = widget.get_first_child()
+    while child is not None:
+        _propagate_tooltip_to_accessibility(child)
+        child = child.get_next_sibling()
+
+
 @Gtk.Template(resource_path='/land/rob/clicker/ui/remote-page.ui')
 class ClickerRemotePage(Gtk.Box):
     """Scrollable remote-control widget backed by a BaseClient."""
@@ -69,8 +85,10 @@ class ClickerRemotePage(Gtk.Box):
         self._attach_key_shortcuts()
         self._customize_for_protocol()
         self._apply_supported_visibility()
+        self._attach_autorepeat_to_held_buttons()
         if self.client.supports('digit_0'):
             self._build_number_pad()
+        _propagate_tooltip_to_accessibility(self)
 
     # ------------------------------------------------------------------ #
     # Setup helpers
@@ -257,6 +275,60 @@ class ClickerRemotePage(Gtk.Box):
 
     def _on_num_pad_toggled(self, btn: Gtk.ToggleButton) -> None:
         self._num_pad_grid.set_visible(btn.get_active())
+
+    # ------------------------------------------------------------------ #
+    # Hold-to-repeat
+    # ------------------------------------------------------------------ #
+
+    _AUTOREPEAT_INITIAL_MS = 500
+    _AUTOREPEAT_INTERVAL_MS = 150
+
+    def _attach_autorepeat_to_held_buttons(self) -> None:
+        # Apple TV's subprocess-per-press backend would queue ticks
+        # faster than it can drain, leaving the TV firing keypresses
+        # long after the button was released.
+        if self.client.device.protocol == DeviceProtocol.APPLE_TV:
+            return
+        for widget, action in (
+            (self.vol_up_button,   'volume_up'),
+            (self.vol_down_button, 'volume_down'),
+            (self.ch_up_button,    'channel_up'),
+            (self.ch_down_button,  'channel_down'),
+            (self.up_button,       'up'),
+            (self.down_button,     'down'),
+            (self.left_button,     'left'),
+            (self.right_button,    'right'),
+        ):
+            self._attach_autorepeat(widget, action)
+
+    def _attach_autorepeat(self, widget: Gtk.Widget, action: str) -> None:
+        """Hold the button to repeat *action* after an initial delay."""
+        state: dict[str, int] = {'source': 0}
+
+        def stop() -> None:
+            if state['source']:
+                GLib.source_remove(state['source'])
+                state['source'] = 0
+
+        def tick() -> bool:
+            self._press(action)
+            return True
+
+        def first_tick() -> bool:
+            self._press(action)
+            state['source'] = GLib.timeout_add(self._AUTOREPEAT_INTERVAL_MS, tick)
+            return False
+
+        def on_pressed(*_) -> None:
+            stop()
+            state['source'] = GLib.timeout_add(self._AUTOREPEAT_INITIAL_MS, first_tick)
+
+        gesture = Gtk.GestureClick()
+        gesture.set_button(0)
+        gesture.connect('pressed',  on_pressed)
+        gesture.connect('released', lambda *_: stop())
+        gesture.connect('cancel',   lambda *_: stop())
+        widget.add_controller(gesture)
 
     # ------------------------------------------------------------------ #
     # Key dispatch
