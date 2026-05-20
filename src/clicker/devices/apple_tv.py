@@ -86,11 +86,12 @@ class AppleTVClient(BaseClient):
         if not cmd_name:
             return
         try:
-            result = subprocess.run(
+            # Timeout (= unreachable device) raises and trips
+            # _notify_disconnect; a non-zero returncode alone is too
+            # noisy (atvremote exits non-zero for many benign reasons).
+            subprocess.run(
                 self._build_cmd(cmd_name), capture_output=True, timeout=6,
             )
-            if result.returncode != 0:
-                self._notify_disconnect()
         except Exception:
             log.exception(f'apple_tv: keypress error ({action})')
             self._notify_disconnect()
