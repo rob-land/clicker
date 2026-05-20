@@ -1,46 +1,72 @@
 """
 pages/dialogs/apple_tv_pairing.py — ClickerAppleTVPairingDialog
 
-PIN-based pairing with an Apple TV device via the atvremote CLI tool
-(pyatv).  The dialog walks the user through:
-  1. Starting the atvremote pair sub-process  →  TV shows a PIN
-  2. User enters the PIN  →  pairing completes and credentials are returned
+PIN-based pairing with an Apple TV via the pyatv library.
 """
 
 from __future__ import annotations
 
-import re
-import shutil
-import subprocess
+import asyncio
+import logging
 import threading
-import time
-from collections.abc import Callable
+from typing import Callable
 
 from gi.repository import Adw, GLib, Gtk
 
+from clicker.async_loop import run_async
+from clicker.devices.apple_tv import _pyatv_protocol, resolve_config
 from clicker.devices.base import StreamingDevice
 from clicker.i18n import _
 
-# pyatv 0.17 prints success as:
-#   Pairing seems to have succeeded, yey!
-#   You may now use these credentials:
-#   <colon-separated hex blob>
-# Older versions used "<protocol>: <blob>". Match either.
-_SUCCESS_RE = re.compile(r'Pairing seems to have succeeded', re.IGNORECASE)
-_CRED_BLOB_RE = re.compile(r'\b([0-9a-fA-F]{32,}(?::[0-9a-fA-F]+)+)\b')
+log = logging.getLogger(__name__)
 
 
-def _extract_credential(output: str) -> str:
-    """Return the pyatv credential blob from `atvremote pair` stdout, or ''."""
-    if not _SUCCESS_RE.search(output):
-        return ''
-    m = _CRED_BLOB_RE.search(output)
-    return m.group(1) if m else ''
+def _pyatv_available() -> bool:
+    try:
+        import pyatv  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
+async def _coro_start_pairing(device: StreamingDevice, atv_proto: str):
+    """Targeted scan, then begin pairing on the requested protocol.
+
+    Returns the PairingHandler, ready to accept a PIN.
+    """
+    import pyatv
+    config = await resolve_config(
+        host=device.host,
+        identifier=device.extra.get('identifier'),
+    )
+    protocol = _pyatv_protocol(atv_proto)
+    if protocol is None:
+        raise RuntimeError(f'unsupported Apple TV protocol: {atv_proto}')
+    loop = asyncio.get_event_loop()
+    pairing = await pyatv.pair(config, protocol, loop)
+    await pairing.begin()
+    return pairing
+
+
+async def _coro_finish_pairing(pairing, pin: str) -> str | None:
+    """Submit PIN, return the credentials blob or None on failure."""
+    pairing.pin(pin)
+    await pairing.finish()
+    creds = pairing.service.credentials if pairing.has_paired else None
+    await pairing.close()
+    return creds
+
+
+async def _coro_close_pairing(pairing) -> None:
+    try:
+        await pairing.close()
+    except Exception:
+        log.exception('apple_tv_pairing: close error')
 
 
 @Gtk.Template(resource_path='/land/rob/clicker/ui/apple-tv-pairing-dialog.ui')
 class ClickerAppleTVPairingDialog(Adw.Dialog):
-    """Walks the user through Apple TV pairing via pyatv's atvremote."""
+    """Walks the user through Apple TV pairing via pyatv."""
 
     __gtype_name__ = 'ClickerAppleTVPairingDialog'
 
@@ -59,7 +85,7 @@ class ClickerAppleTVPairingDialog(Adw.Dialog):
         super().__init__()
         self.device     = device
         self._on_paired = on_paired
-        self._proc: subprocess.Popen | None = None
+        self._pairing   = None
         self._atv_proto = device.extra.get('atv_protocol', 'companion')
 
         # device.name comes from the Apple TV's mDNS broadcast —
@@ -77,22 +103,24 @@ class ClickerAppleTVPairingDialog(Adw.Dialog):
 
     @Gtk.Template.Callback()
     def on_cancel_clicked(self, _btn: Gtk.Button) -> None:
-        if self._proc is not None and self._proc.poll() is None:
-            self._proc.terminate()
+        pairing = self._pairing
+        self._pairing = None
+        if pairing is not None:
+            try:
+                run_async(_coro_close_pairing(pairing))
+            except Exception:
+                log.exception('apple_tv_pairing: cancel close error')
         self.close()
 
     @Gtk.Template.Callback()
     def on_start_clicked(self, _btn: Gtk.Button) -> None:
-        atvremote = shutil.which('atvremote')
-        if not atvremote:
+        if not _pyatv_available():
             self._set_error(
                 _('Apple TV support is not available in this build.')
             )
             return
 
-        atv_proto  = self._atv_proto
-        identifier = self.device.extra.get('identifier', '')
-
+        atv_proto = self._atv_proto
         if atv_proto == 'dmap':
             self._set_error(
                 _('This Apple TV uses Home Sharing, which Clicker '
@@ -100,37 +128,18 @@ class ClickerAppleTVPairingDialog(Adw.Dialog):
             )
             return
 
-        if not identifier:
-            self._set_error(
-                _('Could not determine this Apple TV’s identifier from '
-                  'mDNS. Try rediscovering it.')
-            )
-            return
-
-        cmd = [
-            atvremote,
-            '--id', identifier,
-            '--address', self.device.host,
-            '--protocol', atv_proto,
-            'pair',
-        ]
-
         self.start_button.set_visible(False)
         self._show_spinner(_('Starting pairing process…'))
 
         def _start() -> None:
             try:
-                self._proc = subprocess.Popen(
-                    cmd,
-                    stdin=subprocess.PIPE,
-                    stdout=subprocess.PIPE,
-                    stderr=subprocess.STDOUT,
-                    text=True,
-                    bufsize=0,
-                )
-                time.sleep(2.0)   # give the TV time to display the PIN
+                pairing = run_async(
+                    _coro_start_pairing(self.device, atv_proto)
+                ).result(timeout=20)
+                self._pairing = pairing
                 GLib.idle_add(self._show_pin_entry)
             except Exception as exc:
+                log.exception('apple_tv_pairing: start failed')
                 GLib.idle_add(self._set_error, str(exc))
 
         threading.Thread(target=_start, daemon=True).start()
@@ -138,35 +147,33 @@ class ClickerAppleTVPairingDialog(Adw.Dialog):
     @Gtk.Template.Callback()
     def on_submit_clicked(self, _btn: Gtk.Button) -> None:
         pin = self.pin_row.get_text().strip()
-        if not pin or self._proc is None:
+        if not pin or self._pairing is None:
             return
 
         self.submit_button.set_sensitive(False)
         self.pin_row.set_sensitive(False)
         self._show_spinner(_('Verifying PIN…'))
 
-        proc = self._proc
-
+        pairing = self._pairing
         atv_proto = self._atv_proto
 
         def _send() -> None:
             try:
-                proc.stdin.write(pin + '\n')
-                proc.stdin.flush()
-                proc.stdin.close()
-                output = proc.stdout.read()
-                proc.wait(timeout=20)
-
-                cred = _extract_credential(output)
-                if cred:
-                    GLib.idle_add(self._pairing_done, {atv_proto: cred})
+                creds = run_async(
+                    _coro_finish_pairing(pairing, pin)
+                ).result(timeout=20)
+                if creds:
+                    GLib.idle_add(self._pairing_done, {atv_proto: creds})
                 else:
                     GLib.idle_add(
                         self._set_error,
                         _('Pairing failed — wrong PIN?'),
                     )
             except Exception as exc:
+                log.exception('apple_tv_pairing: finish failed')
                 GLib.idle_add(self._set_error, str(exc))
+            finally:
+                self._pairing = None
 
         threading.Thread(target=_send, daemon=True).start()
 

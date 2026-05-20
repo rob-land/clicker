@@ -110,23 +110,25 @@ class ClickerWindow(Adw.ApplicationWindow):
             if not client.is_paired:
                 self._show_androidtv_pairing(device)
                 return
-            self._connect_android_tv(device, client)
+            self._connect_stateful(device, client)
             return
 
         if device.protocol == DeviceProtocol.APPLE_TV:
-            import shutil
-            if not shutil.which('atvremote'):
+            if not client.library_available:
                 self.toast(_('Apple TV support is not available in this build'))
                 return
             if not client.is_paired:
                 self._show_appletv_pairing(device)
                 return
+            self._connect_stateful(device, client)
+            return
 
+        # Roku: stateless, sync.
         self._connect_token = (device.host, device.protocol.value)
         self._finish_connect(device, client)
 
-    def _connect_android_tv(
-        self, device: StreamingDevice, client: AndroidTVClient,
+    def _connect_stateful(
+        self, device: StreamingDevice, client: BaseClient,
     ) -> None:
         self._connect_in_progress = True
         self._connect_token = (device.host, device.protocol.value)
@@ -136,32 +138,51 @@ class ClickerWindow(Adw.ApplicationWindow):
             try:
                 client.connect_sync()
             except Exception as exc:
-                try:
-                    from androidtvremote2 import InvalidAuth
-                    if isinstance(exc, InvalidAuth):
-                        GLib.idle_add(self._android_tv_auth_failed, device)
-                        return
-                except ImportError:
-                    pass
-                GLib.idle_add(self._android_tv_connect_failed, device)
+                if self._is_auth_error(device, exc):
+                    GLib.idle_add(self._stateful_auth_failed, device)
+                    return
+                GLib.idle_add(self._stateful_connect_failed, device)
                 return
             GLib.idle_add(self._finish_connect, device, client)
 
         threading.Thread(target=_connect, daemon=True).start()
+
+    @staticmethod
+    def _is_auth_error(device: StreamingDevice, exc: BaseException) -> bool:
+        if device.protocol == DeviceProtocol.ANDROID_TV:
+            try:
+                from androidtvremote2 import InvalidAuth
+                return isinstance(exc, InvalidAuth)
+            except ImportError:
+                return False
+        if device.protocol == DeviceProtocol.APPLE_TV:
+            try:
+                from pyatv.exceptions import (
+                    AuthenticationError,
+                    InvalidCredentialsError,
+                )
+                return isinstance(exc, (AuthenticationError, InvalidCredentialsError))
+            except ImportError:
+                return False
+        return False
 
     def _clear_connect_state(self) -> None:
         self._connect_in_progress = False
         self._connect_token = None
         self._discovery_page.set_connecting(False)
 
-    def _android_tv_auth_failed(self, device: StreamingDevice) -> None:
+    def _stateful_auth_failed(self, device: StreamingDevice) -> None:
         if self._connect_token != (device.host, device.protocol.value):
             return
         self._clear_connect_state()
-        unpair_host(device.host)
-        self._show_androidtv_pairing(device)
+        if device.protocol == DeviceProtocol.ANDROID_TV:
+            unpair_host(device.host)
+            self._show_androidtv_pairing(device)
+        elif device.protocol == DeviceProtocol.APPLE_TV:
+            device.extra.pop('credentials', None)
+            self._show_appletv_pairing(device)
 
-    def _android_tv_connect_failed(self, device: StreamingDevice) -> None:
+    def _stateful_connect_failed(self, device: StreamingDevice) -> None:
         if self._connect_token != (device.host, device.protocol.value):
             return
         self._clear_connect_state()
@@ -339,8 +360,11 @@ class ClickerWindow(Adw.ApplicationWindow):
         self._connect_in_progress = False
         self._disconnect_notified = False
         self._discovery_page.set_connecting(False)
-        if isinstance(self._client, AndroidTVClient):
-            self._client.disconnect()
+        if self._client is not None and hasattr(self._client, 'disconnect'):
+            try:
+                self._client.disconnect()
+            except Exception:
+                pass
         self._client = None
         self._settings.set_string('last-device', '')
         stack = self.nav_view.get_navigation_stack()

@@ -284,11 +284,6 @@ class ClickerRemotePage(Gtk.Box):
     _AUTOREPEAT_INTERVAL_MS = 150
 
     def _attach_autorepeat_to_held_buttons(self) -> None:
-        # Apple TV's subprocess-per-press backend would queue ticks
-        # faster than it can drain, leaving the TV firing keypresses
-        # long after the button was released.
-        if self.client.device.protocol == DeviceProtocol.APPLE_TV:
-            return
         for widget, action in (
             (self.vol_up_button,   'volume_up'),
             (self.vol_down_button, 'volume_down'),
