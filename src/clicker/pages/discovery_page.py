@@ -4,6 +4,7 @@ pages/discovery_page.py — ClickerDiscoveryPage
 
 from __future__ import annotations
 
+import ipaddress
 import json
 
 from gi.repository import Adw, Gio, GObject, Gtk
@@ -11,11 +12,12 @@ from gi.repository import Adw, Gio, GObject, Gtk
 from clicker.const import APP_ID
 from clicker.devices.base import (
     PROTOCOL_ICONS,
-    PROTOCOL_LABELS,
     DeviceProtocol,
     StreamingDevice,
+    protocol_label,
 )
 from clicker.discovery import discover_all
+from clicker.i18n import _
 
 
 class _DeviceRow(Adw.ActionRow):
@@ -26,7 +28,7 @@ class _DeviceRow(Adw.ActionRow):
         self.device = device
         self.set_title(device.name)
 
-        parts = [PROTOCOL_LABELS[device.protocol]]
+        parts = [protocol_label(device.protocol)]
         if device.model:
             parts.append(device.model)
         parts.append(device.host)
@@ -42,12 +44,11 @@ class _DeviceRow(Adw.ActionRow):
             if not AppleTVClient(device).is_paired:
                 self._add_pair_badge()
         elif device.protocol == DeviceProtocol.ANDROID_TV:
-            from clicker.devices.android_tv import _CERT_FILE
-            import os
-            if not os.path.exists(_CERT_FILE):
+            from clicker.devices.android_tv import AndroidTVClient
+            if not AndroidTVClient(device).is_paired:
                 self._add_pair_badge()
 
-        self._offline_label = Gtk.Label(label='Offline')
+        self._offline_label = Gtk.Label(label=_('Offline'))
         self._offline_label.add_css_class('caption')
         self._offline_label.add_css_class('dim-label')
         self.add_suffix(self._offline_label)
@@ -58,7 +59,7 @@ class _DeviceRow(Adw.ActionRow):
         self.set_live(live)
 
     def _add_pair_badge(self) -> None:
-        badge = Gtk.Label(label='Pair Required')
+        badge = Gtk.Label(label=_('Pair Required'))
         badge.add_css_class('caption')
         badge.add_css_class('accent')
         self.add_suffix(badge)
@@ -96,12 +97,40 @@ class ClickerDiscoveryPage(Gtk.Box):
         ]
         self._known_rows: dict[tuple[str, DeviceProtocol], _DeviceRow] = {}
         self._discovered_rows: dict[tuple[str, DeviceProtocol], _DeviceRow] = {}
+        self._discovering = False
+        self._connecting = False
+
+    # ------------------------------------------------------------------
+    # Connection in progress (Android TV)
+    # ------------------------------------------------------------------
+
+    def set_connecting(self, active: bool, device_name: str = '') -> None:
+        """Show or hide the connecting indicator while opening a session."""
+        self._connecting = active
+        self.list_scroll.set_sensitive(not active)
+        self.add_manually_button.set_sensitive(not active)
+
+        if active:
+            self.search_indicator.set_visible(True)
+            self.spinner.start()
+            label = device_name or 'device'
+            self.search_label.set_label(
+                _('Connecting to {name}…').format(name=label)
+            )
+            return
+
+        self.spinner.stop()
+        if not self._discovering:
+            self.search_indicator.set_visible(False)
 
     # ------------------------------------------------------------------
     # Discovery lifecycle
     # ------------------------------------------------------------------
 
     def start_discovery(self) -> None:
+        self._connecting = False
+        self.list_scroll.set_sensitive(True)
+        self.add_manually_button.set_sensitive(True)
         for row in list(self._known_rows.values()):
             self.known_group.remove(row)
         for row in list(self._discovered_rows.values()):
@@ -121,9 +150,13 @@ class ClickerDiscoveryPage(Gtk.Box):
         self.list_scroll.set_visible(True)
         self.search_indicator.set_visible(True)
         self.spinner.start()
-        self.search_label.set_label('Searching for devices…')
+        self.search_label.set_label(_('Searching for devices…'))
+        self._discovering = True
 
-        discover_all(callback=self._on_result)
+        timeout = float(
+            Gio.Settings(schema_id=APP_ID).get_int('discovery-timeout')
+        )
+        discover_all(callback=self._on_result, timeout=timeout)
 
     def _on_result(self, devices: list[StreamingDevice], done: bool) -> bool:
         for dev in devices:
@@ -139,14 +172,18 @@ class ClickerDiscoveryPage(Gtk.Box):
         self.discovered_group.set_visible(bool(self._discovered_rows))
 
         if done:
+            self._discovering = False
             self.spinner.stop()
-            self.search_indicator.set_visible(False)
+            if not self._connecting:
+                self.search_indicator.set_visible(False)
             if not self._known_rows and not self._discovered_rows:
                 self.list_scroll.set_visible(False)
                 self.empty_state.set_visible(True)
         return False
 
     def _on_row_activated(self, row: _DeviceRow) -> None:
+        if self._connecting:
+            return
         self.emit('device-selected', row.device)
 
     # ------------------------------------------------------------------
@@ -158,14 +195,16 @@ class ClickerDiscoveryPage(Gtk.Box):
         self.show_manual_dialog()
 
     def show_manual_dialog(self) -> None:
-        dialog = Adw.Dialog(title='Add Device Manually', content_width=360)
+        dialog = Adw.Dialog(
+            title=_('Add Device Manually'), content_width=360,
+        )
 
         proto_model = Gtk.StringList()
         for p in self._proto_list:
-            proto_model.append(PROTOCOL_LABELS[p])
-        proto_row = Adw.ComboRow(title='Protocol', model=proto_model)
+            proto_model.append(protocol_label(p))
+        proto_row = Adw.ComboRow(title=_('Protocol'), model=proto_model)
 
-        ip_row = Adw.EntryRow(title='IP Address')
+        ip_row = Adw.EntryRow(title=_('IP Address'))
 
         group = Adw.PreferencesGroup()
         group.add(proto_row)
@@ -174,6 +213,13 @@ class ClickerDiscoveryPage(Gtk.Box):
         def do_add(*_) -> None:
             ip = ip_row.get_text().strip()
             if not ip:
+                return
+            try:
+                ipaddress.ip_address(ip)
+            except ValueError:
+                root = self.get_root()
+                if root is not None and hasattr(root, 'toast'):
+                    root.toast(_('Enter a valid IPv4 or IPv6 address'))
                 return
             proto = self._proto_list[proto_row.get_selected()]
             dialog.close()
@@ -188,11 +234,11 @@ class ClickerDiscoveryPage(Gtk.Box):
         header.set_show_start_title_buttons(False)
         header.set_show_end_title_buttons(False)
 
-        cancel_btn = Gtk.Button(label='Cancel')
+        cancel_btn = Gtk.Button(label=_('Cancel'))
         cancel_btn.connect('clicked', lambda *_: dialog.close())
         header.pack_start(cancel_btn)
 
-        add_btn = Gtk.Button(label='Add')
+        add_btn = Gtk.Button(label=_('Add'))
         add_btn.add_css_class('suggested-action')
         add_btn.connect('clicked', do_add)
         header.pack_end(add_btn)

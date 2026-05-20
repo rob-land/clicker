@@ -26,5 +26,14 @@
       <summary>Discovery timeout in seconds</summary>
     </key>
 
+    <key name="android-tv-paired-hosts" type="s">
+      <default>'[]'</default>
+      <summary>Android TV hosts paired with this client</summary>
+      <description>
+        JSON array of IP/hostname strings for Android TV devices that have
+        completed PIN pairing with the stored client certificate.
+      </description>
+    </key>
+
   </schema>
 </schemalist>

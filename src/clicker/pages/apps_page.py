@@ -9,12 +9,18 @@ a generic icon.
 from __future__ import annotations
 
 import threading
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import TYPE_CHECKING
 
 from gi.repository import Adw, Gdk, GLib, Gtk, Pango
 
+from clicker.i18n import _
+from clicker.io_worker import submit
+
 if TYPE_CHECKING:
     from clicker.devices.base import BaseClient, StreamingApp
+
+_ICON_WORKERS = 6
 
 
 @Gtk.Template(resource_path='/land/rob/clicker/ui/apps-page.ui')
@@ -31,6 +37,8 @@ class ClickerAppsPage(Gtk.Box):
     def __init__(self, client: 'BaseClient') -> None:
         super().__init__()
         self.client = client
+        self._load_started = False
+        self._error_shown = False
 
     # ------------------------------------------------------------------ #
     # Public API
@@ -38,6 +46,9 @@ class ClickerAppsPage(Gtk.Box):
 
     def load_apps(self) -> None:
         """Start loading the app list in the background."""
+        if self._load_started:
+            return
+        self._load_started = True
         threading.Thread(target=self._fetch, daemon=True).start()
 
     # ------------------------------------------------------------------ #
@@ -51,9 +62,22 @@ class ClickerAppsPage(Gtk.Box):
         child: Gtk.FlowBoxChild,
     ) -> None:
         app = child._app
-        threading.Thread(
-            target=self.client.launch_app, args=(app.app_id,), daemon=True
-        ).start()
+        client = self.client
+        app_name = app.name
+
+        def _launch() -> None:
+            ok = client.launch_app(app.app_id)
+            if not ok:
+                GLib.idle_add(self._launch_failed, app_name)
+
+        submit(_launch)
+
+    def _launch_failed(self, app_name: str) -> None:
+        window = self.get_root()
+        if window is not None and hasattr(window, 'toast'):
+            window.toast(
+                _('Couldn’t open {name}').format(name=app_name)
+            )
 
     # ------------------------------------------------------------------ #
     # Background fetch
@@ -71,8 +95,8 @@ class ClickerAppsPage(Gtk.Box):
 
         if not apps:
             status = Adw.StatusPage(
-                title='No Channels Found',
-                description='This device returned no channel list.',
+                title=_('No Channels Found'),
+                description=_('This device returned no channel list.'),
                 icon_name='tv-symbolic',
                 vexpand=True,
             )
@@ -83,7 +107,6 @@ class ClickerAppsPage(Gtk.Box):
         for app in apps:
             self.flow.append(self._make_child(app))
 
-        # Fetch icons for Roku devices (others show the generic icon)
         from clicker.devices.roku import RokuClient
         if isinstance(self.client, RokuClient):
             threading.Thread(
@@ -106,7 +129,7 @@ class ClickerAppsPage(Gtk.Box):
             margin_fn(8)
 
         avatar = Adw.Avatar(size=72, text=app.name, show_initials=True)
-        app._avatar_widget = avatar  # store for icon update
+        app._avatar_widget = avatar
 
         lbl = Gtk.Label(label=app.name)
         lbl.set_max_width_chars(10)
@@ -122,12 +145,20 @@ class ClickerAppsPage(Gtk.Box):
         return child
 
     def _load_icons(self, apps: list['StreamingApp']) -> None:
-        """Fetch app icons from the Roku device and update the grid."""
-        for app in apps:
-            pixbuf = self.client.get_icon(app)  # type: ignore[attr-defined]
-            if pixbuf:
-                app.pixbuf = pixbuf
-                GLib.idle_add(self._update_icon, app)
+        """Fetch Roku channel icons in parallel."""
+        client = self.client
+
+        def fetch_one(app: 'StreamingApp') -> tuple['StreamingApp', object | None]:
+            pixbuf = client.get_icon(app)  # type: ignore[attr-defined]
+            return app, pixbuf
+
+        with ThreadPoolExecutor(max_workers=_ICON_WORKERS) as pool:
+            futures = [pool.submit(fetch_one, app) for app in apps]
+            for fut in as_completed(futures):
+                app, pixbuf = fut.result()
+                if pixbuf:
+                    app.pixbuf = pixbuf
+                    GLib.idle_add(self._update_icon, app)
 
     def _update_icon(self, app: 'StreamingApp') -> None:
         if hasattr(app, '_avatar_widget') and app.pixbuf:
@@ -135,13 +166,16 @@ class ClickerAppsPage(Gtk.Box):
             app._avatar_widget.set_custom_image(texture)
 
     def _show_error(self) -> None:
+        if self._error_shown:
+            return
+        self._error_shown = True
         self.spinner_box.set_visible(False)
         window = self.get_root()
         if window is not None and hasattr(window, 'toast'):
-            window.toast('Couldn’t load channels')
+            window.toast(_('Couldn’t load channels'))
         status = Adw.StatusPage(
-            title='Failed to Load Channels',
-            description='Could not reach the device.',
+            title=_('Failed to Load Channels'),
+            description=_('Could not reach the device.'),
             icon_name='network-error-symbolic',
             vexpand=True,
         )

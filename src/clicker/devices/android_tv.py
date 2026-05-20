@@ -8,14 +8,16 @@ No ADB or developer options required.
 from __future__ import annotations
 
 import asyncio
+import json
 import os
 import urllib.parse
+from collections.abc import Callable
 
 from gi.repository import GLib as _GLib
-
+from gi.repository import Gio
 
 from clicker.async_loop import run_async
-from clicker.const import APP_NAME
+from clicker.const import APP_ID, APP_NAME
 from clicker.devices.base import BaseClient, StreamingApp, StreamingDevice
 
 import logging
@@ -26,6 +28,47 @@ log = logging.getLogger(__name__)
 _DATA_DIR  = os.path.join(_GLib.get_user_data_dir(), 'clicker')
 _CERT_FILE = os.path.join(_DATA_DIR, 'androidtv_cert.pem')
 _KEY_FILE  = os.path.join(_DATA_DIR, 'androidtv_key.pem')
+_PAIRED_HOSTS_KEY = 'android-tv-paired-hosts'
+
+
+def _paired_hosts_settings() -> Gio.Settings:
+    return Gio.Settings(schema_id=APP_ID)
+
+
+def paired_hosts_from_json(raw: str) -> set[str]:
+    """Parse the GSettings JSON host list (unit-testable)."""
+    try:
+        hosts = json.loads(raw or '[]')
+        return {h for h in hosts if isinstance(h, str) and h}
+    except (json.JSONDecodeError, TypeError):
+        return set()
+
+
+def paired_hosts_to_json(hosts: set[str]) -> str:
+    return json.dumps(sorted(hosts))
+
+
+def load_paired_hosts() -> set[str]:
+    raw = _paired_hosts_settings().get_string(_PAIRED_HOSTS_KEY)
+    return paired_hosts_from_json(raw)
+
+
+def mark_host_paired(host: str) -> None:
+    hosts = load_paired_hosts()
+    hosts.add(host)
+    _paired_hosts_settings().set_string(_PAIRED_HOSTS_KEY, paired_hosts_to_json(hosts))
+
+
+def unpair_host(host: str) -> None:
+    hosts = load_paired_hosts()
+    if host in hosts:
+        hosts.remove(host)
+        _paired_hosts_settings().set_string(_PAIRED_HOSTS_KEY, paired_hosts_to_json(hosts))
+
+
+def has_client_certificate() -> bool:
+    return os.path.exists(_CERT_FILE) and os.path.exists(_KEY_FILE)
+
 
 COMMON_APPS: list[StreamingApp] = sorted([
     StreamingApp('com.netflix.ninja',                 'Netflix'),
@@ -82,9 +125,12 @@ class AndroidTVClient(BaseClient):
         super().__init__(device)
         self._remote = None
         self._connected = False
+        self.on_disconnect: Callable[[], None] | None = None
 
     def supports(self, action: str) -> bool:
         if action in ('text', 'apps'):
+            return True
+        if self._is_digit_action(action):
             return True
         if action in ('channel_up', 'channel_down'):
             # Protocol can't tell a streamer from an Android TV-set, so hide
@@ -103,9 +149,12 @@ class AndroidTVClient(BaseClient):
 
     @property
     def is_paired(self) -> bool:
-        exists = os.path.exists(_CERT_FILE) and os.path.exists(_KEY_FILE)
-        log.debug(f'android_tv: is_paired={exists} (cert={_CERT_FILE})')
-        return exists
+        paired = has_client_certificate() and self.device.host in load_paired_hosts()
+        log.debug(
+            'android_tv: is_paired=%s host=%s cert=%s',
+            paired, self.device.host, _CERT_FILE,
+        )
+        return paired
 
     def _new_remote(self):
         """
@@ -160,6 +209,7 @@ class AndroidTVClient(BaseClient):
         self._remote = self._new_remote()
         await self._remote.async_connect()
         self._connected = True
+        mark_host_paired(self.device.host)
         log.debug('android_tv: connected successfully')
 
     def connect_sync(self) -> None:
@@ -176,6 +226,13 @@ class AndroidTVClient(BaseClient):
                 log.exception('android_tv: disconnect error')
         self._connected = False
         self._remote = None
+
+    def _notify_disconnect(self) -> None:
+        if not self._connected:
+            return
+        self._connected = False
+        if self.on_disconnect is not None:
+            _GLib.idle_add(self.on_disconnect)
 
     # ------------------------------------------------------------------
     # BaseClient interface
@@ -195,18 +252,21 @@ class AndroidTVClient(BaseClient):
                 if kc:
                     log.debug(f'android_tv: keypress {action} -> {kc}')
                     self._remote.send_key_command(kc)
-        except Exception as exc:
+        except Exception:
             log.exception(f'android_tv: keypress error ({action})')
-            self._connected = False
+            self._notify_disconnect()
 
     def get_apps(self) -> list[StreamingApp]:
         return COMMON_APPS
 
-    def launch_app(self, app_id: str) -> None:
+    def launch_app(self, app_id: str) -> bool:
         if not self._connected or self._remote is None:
-            return
+            return False
         try:
             log.debug(f'android_tv: launching {app_id}')
             self._remote.send_launch_app_command(app_id)
-        except Exception as exc:
+            return True
+        except Exception:
             log.exception(f'android_tv: launch error ({app_id})')
+            self._notify_disconnect()
+            return False

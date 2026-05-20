@@ -18,11 +18,11 @@ and Apple TV streaming devices.
   - Power button
   - Volume up / down / mute (Roku TVs and Android TV)
   - Back, Home, Options
-  - D-pad with OK centre button; long-press for auto-repeat
+  - D-pad with OK centre button and optional trackpad mode
+  - Number pad (toggle **123**) for channel entry on Roku and Android TV
   - Play/Pause, Rewind, Fast Forward, Instant Replay
   - Channel Up / Down, Search
   - On-screen keyboard dialog for text input
-  - Number pad (hidden behind a toggle button to save screen space)
 - **Channels tab** — browse and launch installed channels/apps
   - Roku: full channel list with icons fetched from the device
   - Android TV / Google TV: curated list of common streaming apps

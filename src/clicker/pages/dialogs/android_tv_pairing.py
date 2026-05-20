@@ -16,7 +16,9 @@ from typing import Callable
 from gi.repository import Adw, GLib, Gtk
 
 
+from clicker.devices.android_tv import mark_host_paired
 from clicker.devices.base import StreamingDevice
+from clicker.i18n import _
 
 import logging
 
@@ -49,9 +51,10 @@ class ClickerAndroidTVPairingDialog(Adw.Dialog):
         # device.name comes from the TV's mDNS broadcast — escape it
         # before interpolating into a markup string or a "Living Room
         # (Den & Office)" device breaks Pango's parser.
+        name = GLib.markup_escape_text(device.name)
         self.status_label.set_markup(
-            f'Pair <b>Clicker</b> with <b>{GLib.markup_escape_text(device.name)}</b>.\n\n'
-            'A PIN will appear on your TV screen.'
+            _('Pair <b>Clicker</b> with <b>{name}</b>.\n\n'
+              'A PIN will appear on your TV screen.').format(name=name)
         )
 
     # ------------------------------------------------------------------ #
@@ -68,12 +71,12 @@ class ClickerAndroidTVPairingDialog(Adw.Dialog):
             import androidtvremote2  # noqa: F401
         except ImportError:
             self._set_error(
-                'Android TV support is not available in this build.'
+                _('Android TV support is not available in this build.')
             )
             return
 
         self.start_button.set_visible(False)
-        self._show_spinner('Generating certificate and connecting\u2026')
+        self._show_spinner(_('Generating certificate and connecting…'))
 
         from clicker.devices.android_tv import AndroidTVClient
         client = AndroidTVClient(self.device)
@@ -99,7 +102,7 @@ class ClickerAndroidTVPairingDialog(Adw.Dialog):
 
         self.submit_button.set_sensitive(False)
         self.pin_row.set_sensitive(False)
-        self._show_spinner('Verifying PIN\u2026')
+        self._show_spinner(_('Verifying PIN…'))
 
         remote = self._remote
 
@@ -114,7 +117,8 @@ class ClickerAndroidTVPairingDialog(Adw.Dialog):
                 log.exception('pairing_dialog: finish_pairing_sync failed')
                 GLib.idle_add(
                     self._set_error,
-                    f'Pairing failed: {exc}\n\nTry again with the correct PIN.',
+                    _('Pairing failed: {error}\n\n'
+                      'Try again with the correct PIN.').format(error=exc),
                 )
 
         threading.Thread(target=_finish, daemon=True).start()
@@ -132,12 +136,13 @@ class ClickerAndroidTVPairingDialog(Adw.Dialog):
     def _show_pin_entry(self) -> None:
         self.spinner.stop()
         self.spinner.set_visible(False)
-        self.status_label.set_text('Enter the PIN shown on your TV:')
+        self.status_label.set_text(_('Enter the PIN shown on your TV:'))
         self.pin_row.set_visible(True)
         self.submit_button.set_visible(True)
         self.pin_row.grab_focus()
 
     def _pairing_done(self) -> None:
+        mark_host_paired(self.device.host)
         self._on_paired()
         self.close()
 
@@ -145,7 +150,10 @@ class ClickerAndroidTVPairingDialog(Adw.Dialog):
         self.spinner.stop()
         self.spinner.set_visible(False)
         self.status_label.set_markup(
-            f'<b>Error:</b> {GLib.markup_escape_text(message)}'
+            '<b>{}</b> {}'.format(
+                GLib.markup_escape_text(_('Error:')),
+                GLib.markup_escape_text(message),
+            )
         )
         self.start_button.set_visible(True)
         self.pin_row.set_visible(False)

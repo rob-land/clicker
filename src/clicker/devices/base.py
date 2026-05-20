@@ -31,6 +31,12 @@ PROTOCOL_LABELS: dict[DeviceProtocol, str] = {
     DeviceProtocol.APPLE_TV:   'Apple TV',
 }
 
+
+def protocol_label(protocol: DeviceProtocol) -> str:
+    """Return a translated protocol name for UI display."""
+    from clicker.i18n import _
+    return _(PROTOCOL_LABELS[protocol])
+
 PROTOCOL_ICONS: dict[DeviceProtocol, str] = {
     DeviceProtocol.ROKU:       'tv-symbolic',
     DeviceProtocol.ANDROID_TV: 'phone-symbolic',
@@ -104,13 +110,24 @@ class BaseClient(ABC):
         """
         if action in ('text', 'apps'):
             return False
+        if self._is_digit_action(action):
+            return False
         return bool(self.KEYMAP.get(action))
 
     def get_apps(self) -> list[StreamingApp]:
         return []
 
-    def launch_app(self, app_id: str) -> None:
-        pass
+    def launch_app(self, app_id: str) -> bool:
+        """Launch *app_id*. Return True on success."""
+        return False
+
+    @staticmethod
+    def _is_digit_action(action: str) -> bool:
+        return (
+            action.startswith('digit_')
+            and len(action) == 7
+            and action[6].isdigit()
+        )
 
     def ping(self) -> bool:
         return False

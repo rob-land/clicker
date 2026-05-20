@@ -110,10 +110,16 @@ class AppleTVClient(BaseClient):
         except Exception:
             return []
 
-    def launch_app(self, app_id: str) -> None:
+    def launch_app(self, app_id: str) -> bool:
         if not self._atvremote:
-            return
+            return False
         try:
-            subprocess.run(self._build_cmd('launch_app', app_id), capture_output=True, timeout=10)
-        except Exception as exc:
+            result = subprocess.run(
+                self._build_cmd('launch_app', app_id),
+                capture_output=True,
+                timeout=10,
+            )
+            return result.returncode == 0
+        except Exception:
             log.exception('apple_tv: launch error')
+            return False

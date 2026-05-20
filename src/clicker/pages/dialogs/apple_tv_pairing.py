@@ -19,6 +19,7 @@ from typing import Callable
 from gi.repository import Adw, GLib, Gtk
 
 from clicker.devices.base import StreamingDevice
+from clicker.i18n import _
 
 
 # pyatv 0.17 prints success as:
@@ -65,9 +66,10 @@ class ClickerAppleTVPairingDialog(Adw.Dialog):
         # device.name comes from the Apple TV's mDNS broadcast —
         # escape it before interpolating into a markup string or any
         # device with `&`, `<`, or `>` in its name breaks Pango parsing.
+        name = GLib.markup_escape_text(device.name)
         self.status_label.set_markup(
-            f'Pair <b>Clicker</b> with <b>{GLib.markup_escape_text(device.name)}</b>.\n\n'
-            'A PIN will appear on your Apple TV.'
+            _('Pair <b>Clicker</b> with <b>{name}</b>.\n\n'
+              'A PIN will appear on your Apple TV.').format(name=name)
         )
 
     # ------------------------------------------------------------------ #
@@ -85,28 +87,24 @@ class ClickerAppleTVPairingDialog(Adw.Dialog):
         atvremote = shutil.which('atvremote')
         if not atvremote:
             self._set_error(
-                'Apple TV support is not available in this build.'
+                _('Apple TV support is not available in this build.')
             )
             return
 
         atv_proto  = self._atv_proto
         identifier = self.device.extra.get('identifier', '')
 
-        # DMAP (2nd/3rd gen Apple TV via Home Sharing) doesn't use PIN
-        # pairing \u2014 it requires an Apple ID Home Sharing username and
-        # password, which the dialog doesn't collect. Surface that
-        # rather than starting a process that will silently do nothing.
         if atv_proto == 'dmap':
             self._set_error(
-                'This Apple TV uses Home Sharing, which Clicker '
-                "doesn't support. Use a 4th-gen or newer Apple TV."
+                _('This Apple TV uses Home Sharing, which Clicker '
+                  "doesn't support. Use a 4th-gen or newer Apple TV.")
             )
             return
 
         if not identifier:
             self._set_error(
-                'Could not determine this Apple TV\u2019s identifier from '
-                'mDNS. Try rediscovering it.'
+                _('Could not determine this Apple TV’s identifier from '
+                  'mDNS. Try rediscovering it.')
             )
             return
 
@@ -119,7 +117,7 @@ class ClickerAppleTVPairingDialog(Adw.Dialog):
         ]
 
         self.start_button.set_visible(False)
-        self._show_spinner('Starting pairing process\u2026')
+        self._show_spinner(_('Starting pairing process…'))
 
         def _start() -> None:
             try:
@@ -146,7 +144,7 @@ class ClickerAppleTVPairingDialog(Adw.Dialog):
 
         self.submit_button.set_sensitive(False)
         self.pin_row.set_sensitive(False)
-        self._show_spinner('Verifying PIN\u2026')
+        self._show_spinner(_('Verifying PIN…'))
 
         proc = self._proc
 
@@ -166,7 +164,7 @@ class ClickerAppleTVPairingDialog(Adw.Dialog):
                 else:
                     GLib.idle_add(
                         self._set_error,
-                        'Pairing failed — wrong PIN?',
+                        _('Pairing failed — wrong PIN?'),
                     )
             except Exception as exc:
                 GLib.idle_add(self._set_error, str(exc))
@@ -186,7 +184,7 @@ class ClickerAppleTVPairingDialog(Adw.Dialog):
     def _show_pin_entry(self) -> None:
         self.spinner.stop()
         self.spinner.set_visible(False)
-        self.status_label.set_text('Enter the PIN shown on your Apple TV:')
+        self.status_label.set_text(_('Enter the PIN shown on your Apple TV:'))
         self.pin_row.set_visible(True)
         self.submit_button.set_visible(True)
         self.pin_row.grab_focus()
@@ -199,7 +197,10 @@ class ClickerAppleTVPairingDialog(Adw.Dialog):
         self.spinner.stop()
         self.spinner.set_visible(False)
         self.status_label.set_markup(
-            f'<b>Error:</b> {GLib.markup_escape_text(message)}'
+            '<b>{}</b> {}'.format(
+                GLib.markup_escape_text(_('Error:')),
+                GLib.markup_escape_text(message),
+            )
         )
         self.start_button.set_visible(True)
         self.pin_row.set_visible(False)

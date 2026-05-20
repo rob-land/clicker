@@ -32,6 +32,8 @@ class RokuClient(BaseClient):
     def supports(self, action: str) -> bool:
         if action in ('text', 'apps'):
             return True
+        if self._is_digit_action(action):
+            return True
         if action in ('channel_up', 'channel_down'):
             return bool(self._is_tv)
         return super().supports(action)
@@ -117,11 +119,13 @@ class RokuClient(BaseClient):
         ]
         return sorted(apps, key=lambda a: a.name.lower())
 
-    def launch_app(self, app_id: str) -> None:
+    def launch_app(self, app_id: str) -> bool:
         try:
             self._post(f'/launch/{app_id}')
-        except Exception as exc:
+            return True
+        except Exception:
             log.exception('roku: launch error')
+            return False
 
     def ping(self) -> bool:
         try:

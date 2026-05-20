@@ -2,19 +2,19 @@
 pages/remote_page.py — ClickerRemotePage
 
 Full remote-control layout.  Static structure and most buttons are
-defined in remote-page.ui; CH-button labels and the number-pad grid are
-wired up here in Python.
+defined in remote-page.ui; CH-button labels are wired up here in Python.
 """
 
 from __future__ import annotations
 
-import threading
 import urllib.parse
 from typing import TYPE_CHECKING
 
 from gi.repository import Adw, Gdk, GLib, Gtk
 
 from clicker.devices.base import DeviceProtocol
+from clicker.i18n import _
+from clicker.io_worker import submit
 
 if TYPE_CHECKING:
     from clicker.devices.base import BaseClient
@@ -59,6 +59,7 @@ class ClickerRemotePage(Gtk.Box):
 
     channel_row:       Gtk.Box       = Gtk.Template.Child()
     channel_separator: Gtk.Separator = Gtk.Template.Child()
+    outer_box:         Gtk.Box       = Gtk.Template.Child()
 
     def __init__(self, client: 'BaseClient') -> None:
         super().__init__()
@@ -68,6 +69,8 @@ class ClickerRemotePage(Gtk.Box):
         self._attach_key_shortcuts()
         self._customize_for_protocol()
         self._apply_supported_visibility()
+        if self.client.supports('digit_0'):
+            self._build_number_pad()
 
     # ------------------------------------------------------------------ #
     # Setup helpers
@@ -128,6 +131,8 @@ class ClickerRemotePage(Gtk.Box):
             (Gdk.KEY_minus,    'volume_down'),
             (Gdk.KEY_m,        'mute'),
         ]
+        for digit in range(10):
+            bindings.append((getattr(Gdk, f'KEY_{digit}'), f'digit_{digit}'))
         controller = Gtk.ShortcutController()
         controller.set_scope(Gtk.ShortcutScope.MANAGED)
         for keyval, action in bindings:
@@ -146,15 +151,16 @@ class ClickerRemotePage(Gtk.Box):
         """Tweak labels and defaults to match each platform's idioms."""
         proto = self.client.device.protocol
         if proto == DeviceProtocol.ROKU:
-            self.options_button.set_tooltip_text('Info / *')
+            self.options_button.set_tooltip_text(_('Info / *'))
         elif proto == DeviceProtocol.ANDROID_TV:
-            self.options_button.set_tooltip_text('Menu')
+            self.options_button.set_tooltip_text(_('Menu'))
         elif proto == DeviceProtocol.APPLE_TV:
             # turn_off only puts the device to sleep — label accordingly.
-            self.power_button.set_tooltip_text('Sleep')
+            self.power_button.set_tooltip_text(_('Sleep'))
             # Apple's remote idiom is trackpad-first; d-pad stays available
-            # via the toggle.
+            # via the toggle. set_active alone does not run on_dpad_mode_toggled.
             self.trackpad_mode_toggle.set_active(True)
+            self.dpad_stack.set_visible_child_name('trackpad')
 
     def _apply_supported_visibility(self) -> None:
         """Hide buttons the device doesn't meaningfully support."""
@@ -187,9 +193,7 @@ class ClickerRemotePage(Gtk.Box):
         # the GTK thread and reveal channel ± buttons if it is.
         from clicker.devices.roku import RokuClient
         if isinstance(self.client, RokuClient):
-            threading.Thread(
-                target=self._refresh_roku_tv_capabilities, daemon=True
-            ).start()
+            submit(self._refresh_roku_tv_capabilities)
 
     def _refresh_roku_tv_capabilities(self) -> None:
         from clicker.devices.roku import RokuClient
@@ -205,15 +209,62 @@ class ClickerRemotePage(Gtk.Box):
         self.channel_row.set_visible(True)
         self.channel_separator.set_visible(True)
 
+    def _build_number_pad(self) -> None:
+        """Collapsible 0–9 pad for channel entry (Roku / Android TV)."""
+        section = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        section.set_halign(Gtk.Align.CENTER)
+
+        toggle = Gtk.ToggleButton(label=_('123'))
+        toggle.add_css_class('flat')
+        toggle.connect('toggled', self._on_num_pad_toggled)
+        section.append(toggle)
+
+        grid = Gtk.Grid(
+            column_spacing=4,
+            row_spacing=4,
+            halign=Gtk.Align.CENTER,
+            visible=False,
+        )
+        self._num_pad_grid = grid
+        section.append(grid)
+
+        layout = (
+            ('1', 0, 0), ('2', 0, 1), ('3', 0, 2),
+            ('4', 1, 0), ('5', 1, 1), ('6', 1, 2),
+            ('7', 2, 0), ('8', 2, 1), ('9', 2, 2),
+            ('0', 3, 1),
+        )
+        for label, row, col in layout:
+            btn = Gtk.Button(label=label)
+            btn.set_size_request(52, 44)
+            btn.add_css_class('flat')
+            digit = label
+            btn.connect('clicked', lambda _b, d=digit: self._press(f'digit_{d}'))
+            grid.attach(btn, col, row, 1, 1)
+
+        sep = Gtk.Separator()
+        pos = 0
+        child = self.outer_box.get_first_child()
+        while child is not None:
+            if child == self.channel_separator:
+                break
+            pos += 1
+            child = child.get_next_sibling()
+        self.outer_box.insert(sep, pos)
+        self.outer_box.insert(section, pos + 1)
+        self._num_pad_separator = sep
+        self._num_pad_section = section
+
+    def _on_num_pad_toggled(self, btn: Gtk.ToggleButton) -> None:
+        self._num_pad_grid.set_visible(btn.get_active())
+
     # ------------------------------------------------------------------ #
     # Key dispatch
     # ------------------------------------------------------------------ #
 
     def _press(self, action: str) -> None:
-        """Send *action* to the device on a daemon thread."""
-        threading.Thread(
-            target=self.client.keypress, args=(action,), daemon=True
-        ).start()
+        """Send *action* to the device on the shared I/O worker."""
+        submit(self.client.keypress, action)
 
     # ------------------------------------------------------------------ #
     # Template callbacks — power & volume
@@ -316,9 +367,9 @@ class ClickerRemotePage(Gtk.Box):
     # ------------------------------------------------------------------ #
 
     def _show_keyboard_dialog(self) -> None:
-        dialog = Adw.Dialog(title='Type Text', content_width=360)
+        dialog = Adw.Dialog(title=_('Type Text'), content_width=360)
 
-        entry = Gtk.Entry(placeholder_text='Type here\u2026', hexpand=True)
+        entry = Gtk.Entry(placeholder_text=_('Type here…'), hexpand=True)
 
         def do_send(*_) -> None:
             text = entry.get_text()
@@ -332,11 +383,11 @@ class ClickerRemotePage(Gtk.Box):
         header.set_show_start_title_buttons(False)
         header.set_show_end_title_buttons(False)
 
-        cancel_btn = Gtk.Button(label='Cancel')
+        cancel_btn = Gtk.Button(label=_('Cancel'))
         cancel_btn.connect('clicked', lambda *_: dialog.close())
         header.pack_start(cancel_btn)
 
-        send_btn = Gtk.Button(label='Send')
+        send_btn = Gtk.Button(label=_('Send'))
         send_btn.add_css_class('suggested-action')
         send_btn.connect('clicked', do_send)
         header.pack_end(send_btn)

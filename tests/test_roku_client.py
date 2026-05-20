@@ -129,9 +129,23 @@ def test_get_apps_parses_xml(http):
 
 def test_launch_app_posts_to_launch_id(http):
     http.push_bytes(b"")
-    RokuClient(_device()).launch_app("12")
+    assert RokuClient(_device()).launch_app("12") is True
     assert http.calls[0]["method"] == "POST"
     assert http.calls[0]["url"].endswith("/launch/12")
+
+
+def test_launch_app_returns_false_on_error(http):
+    from urllib.error import URLError
+
+    http.push_error(URLError("offline"))
+    assert RokuClient(_device()).launch_app("12") is False
+
+
+def test_supports_digit_actions(http):
+    client = RokuClient(_device())
+    assert client.supports("digit_0") is True
+    assert client.supports("digit_9") is True
+    assert client.supports("digit_x") is False
 
 
 # --- /query/device-info --------------------------------------------

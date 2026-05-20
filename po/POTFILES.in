@@ -13,6 +13,7 @@ src/clicker/devices/android_tv.py
 src/clicker/devices/apple_tv.py
 src/clicker/devices/base.py
 src/clicker/devices/roku.py
+src/clicker/discovery/__init__.py
 src/clicker/discovery/mdns.py
 src/clicker/discovery/ssdp.py
 src/clicker/pages/apps_page.py
