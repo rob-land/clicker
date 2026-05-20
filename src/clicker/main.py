@@ -5,16 +5,17 @@ GResource bundle is loaded by the launcher *before* this module is
 imported, so @Gtk.Template decorators resolve correctly.
 """
 
-import sys
-import locale
 import gettext
+import locale
 import logging
+import sys
 
 import gi
+
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 
-from clicker.const import LOCALEDIR, APP_NAME
+from clicker.const import APP_NAME, LOCALEDIR
 from clicker.logging_setup import configure_logging
 
 log = logging.getLogger(__name__)

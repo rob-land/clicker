@@ -9,17 +9,16 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import os
 import urllib.parse
 
-from gi.repository import GLib as _GLib
 from gi.repository import Gio
+from gi.repository import GLib as _GLib
 
 from clicker.async_loop import run_async
 from clicker.const import APP_ID, APP_NAME
 from clicker.devices.base import BaseClient, StreamingApp, StreamingDevice
-
-import logging
 
 log = logging.getLogger(__name__)
 

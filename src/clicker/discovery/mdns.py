@@ -17,7 +17,7 @@ from __future__ import annotations
 import logging
 import threading
 import time
-from typing import Callable
+from collections.abc import Callable
 
 from gi.repository import GLib
 
@@ -97,7 +97,7 @@ def _run(
             self._proto     = default_proto
             self._atv_proto = atv_proto
 
-        def add_service(self, zc: 'Zeroconf', svc_type: str, name: str) -> None:
+        def add_service(self, zc: Zeroconf, svc_type: str, name: str) -> None:
             info = zc.get_service_info(svc_type, name)
             if not info:
                 return

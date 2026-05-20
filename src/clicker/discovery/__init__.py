@@ -8,7 +8,7 @@ a single stream via the caller's callback.
 from __future__ import annotations
 
 import threading
-from typing import Callable
+from collections.abc import Callable
 
 from clicker.devices.base import StreamingDevice
 from clicker.discovery import mdns, ssdp

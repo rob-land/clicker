@@ -34,7 +34,7 @@ class ClickerAppsPage(Gtk.Box):
     scroll:      Gtk.ScrolledWindow = Gtk.Template.Child()
     flow:        Gtk.FlowBox       = Gtk.Template.Child()
 
-    def __init__(self, client: 'BaseClient') -> None:
+    def __init__(self, client: BaseClient) -> None:
         super().__init__()
         self.client = client
         self._load_started = False
@@ -90,7 +90,7 @@ class ClickerAppsPage(Gtk.Box):
         except Exception:
             GLib.idle_add(self._show_error)
 
-    def _populate(self, apps: list['StreamingApp']) -> None:
+    def _populate(self, apps: list[StreamingApp]) -> None:
         self.spinner_box.set_visible(False)
 
         if not apps:
@@ -115,7 +115,7 @@ class ClickerAppsPage(Gtk.Box):
                 daemon=True,
             ).start()
 
-    def _make_child(self, app: 'StreamingApp') -> Gtk.FlowBoxChild:
+    def _make_child(self, app: StreamingApp) -> Gtk.FlowBoxChild:
         child = Gtk.FlowBoxChild(focusable=True)
         child._app = app
 
@@ -144,11 +144,11 @@ class ClickerAppsPage(Gtk.Box):
         child.set_child(box)
         return child
 
-    def _load_icons(self, apps: list['StreamingApp']) -> None:
+    def _load_icons(self, apps: list[StreamingApp]) -> None:
         """Fetch Roku channel icons in parallel."""
         client = self.client
 
-        def fetch_one(app: 'StreamingApp') -> tuple['StreamingApp', object | None]:
+        def fetch_one(app: StreamingApp) -> tuple[StreamingApp, object | None]:
             pixbuf = client.get_icon(app)  # type: ignore[attr-defined]
             return app, pixbuf
 
@@ -160,7 +160,7 @@ class ClickerAppsPage(Gtk.Box):
                     app.pixbuf = pixbuf
                     GLib.idle_add(self._update_icon, app)
 
-    def _update_icon(self, app: 'StreamingApp') -> None:
+    def _update_icon(self, app: StreamingApp) -> None:
         if hasattr(app, '_avatar_widget') and app.pixbuf:
             texture = Gdk.Texture.new_for_pixbuf(app.pixbuf)
             app._avatar_widget.set_custom_image(texture)

@@ -5,17 +5,14 @@ Communicates over plain HTTP on port 8060; no pairing required.
 
 from __future__ import annotations
 
+import logging
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
-from typing import Optional
 
 from gi.repository import GdkPixbuf
 
-
 from clicker.devices.base import BaseClient, StreamingApp, StreamingDevice
-
-import logging
 
 log = logging.getLogger(__name__)
 
@@ -27,7 +24,7 @@ class RokuClient(BaseClient):
         super().__init__(device)
         # None = unknown until the first /query/device-info round-trip.
         # Channel ± buttons stay hidden until this flips to True.
-        self._is_tv: Optional[bool] = None
+        self._is_tv: bool | None = None
 
     def supports(self, action: str) -> bool:
         if action in ('text', 'apps'):
@@ -147,7 +144,7 @@ class RokuClient(BaseClient):
         except Exception:
             return {}
 
-    def get_icon(self, app: StreamingApp) -> Optional[GdkPixbuf.Pixbuf]:
+    def get_icon(self, app: StreamingApp) -> GdkPixbuf.Pixbuf | None:
         try:
             raw = self._get(f'/query/icon/{app.app_id}', timeout=6.0)
             loader = GdkPixbuf.PixbufLoader()

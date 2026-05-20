@@ -244,7 +244,9 @@ class ClickerWindow(Adw.ApplicationWindow):
         self._settings.set_string('known-devices', json.dumps(known))
 
     def _show_androidtv_pairing(self, device: StreamingDevice) -> None:
-        from clicker.pages.dialogs.android_tv_pairing import ClickerAndroidTVPairingDialog
+        from clicker.pages.dialogs.android_tv_pairing import (
+            ClickerAndroidTVPairingDialog,
+        )
         def on_paired():
             self._connect_to_device(device)
         dlg = ClickerAndroidTVPairingDialog(device, on_paired)
@@ -264,8 +266,8 @@ class ClickerWindow(Adw.ApplicationWindow):
     # ------------------------------------------------------------------
 
     def _push_remote_page(self, device: StreamingDevice) -> None:
-        from clicker.pages.remote_page import ClickerRemotePage
         from clicker.pages.apps_page import ClickerAppsPage
+        from clicker.pages.remote_page import ClickerRemotePage
 
         self._apps_loaded = False
         has_apps = self._client.supports('apps')

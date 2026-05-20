@@ -17,7 +17,6 @@ from abc import ABC, abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Optional
 
 
 class DeviceProtocol(Enum):
@@ -76,7 +75,7 @@ class StreamingDevice:
         }
 
     @staticmethod
-    def from_dict(d: dict) -> 'StreamingDevice':
+    def from_dict(d: dict) -> StreamingDevice:
         d = dict(d)
         d['protocol'] = DeviceProtocol(d.pop('protocol'))
         return StreamingDevice(**d)
@@ -87,7 +86,7 @@ class StreamingApp:
     app_id:  str
     name:    str
     version: str = ''
-    pixbuf:  Optional[object] = field(default=None, repr=False)
+    pixbuf:  object | None = field(default=None, repr=False)
 
 
 class BaseClient(ABC):

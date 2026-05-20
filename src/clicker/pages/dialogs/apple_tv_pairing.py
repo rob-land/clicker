@@ -14,13 +14,12 @@ import shutil
 import subprocess
 import threading
 import time
-from typing import Callable
+from collections.abc import Callable
 
 from gi.repository import Adw, GLib, Gtk
 
 from clicker.devices.base import StreamingDevice
 from clicker.i18n import _
-
 
 # pyatv 0.17 prints success as:
 #   Pairing seems to have succeeded, yey!

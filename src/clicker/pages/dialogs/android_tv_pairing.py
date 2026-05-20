@@ -10,17 +10,15 @@ androidtvremote2 library.  The dialog walks the user through:
 
 from __future__ import annotations
 
+import logging
 import threading
-from typing import Callable
+from collections.abc import Callable
 
 from gi.repository import Adw, GLib, Gtk
-
 
 from clicker.devices.android_tv import mark_host_paired
 from clicker.devices.base import StreamingDevice
 from clicker.i18n import _
-
-import logging
 
 log = logging.getLogger(__name__)
 

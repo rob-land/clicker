@@ -12,7 +12,7 @@ import re
 import socket
 import threading
 import time
-from typing import Callable
+from collections.abc import Callable
 
 from gi.repository import GLib
 
@@ -64,7 +64,7 @@ def _run(
         while time.monotonic() < deadline:
             try:
                 data, _ = sock.recvfrom(65_507)
-            except socket.timeout:
+            except TimeoutError:
                 break
             except OSError:
                 continue

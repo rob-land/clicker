@@ -1,16 +1,16 @@
 """devices/__init__.py — public API and client factory."""
 
+from clicker.devices.android_tv import AndroidTVClient
+from clicker.devices.apple_tv import AppleTVClient
 from clicker.devices.base import (
-    BaseClient,
-    DeviceProtocol,
     PROTOCOL_ICONS,
     PROTOCOL_LABELS,
+    BaseClient,
+    DeviceProtocol,
     StreamingApp,
     StreamingDevice,
 )
-from clicker.devices.android_tv import AndroidTVClient
-from clicker.devices.apple_tv   import AppleTVClient
-from clicker.devices.roku       import RokuClient
+from clicker.devices.roku import RokuClient
 
 __all__ = [
     'BaseClient',

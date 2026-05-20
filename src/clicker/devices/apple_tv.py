@@ -7,14 +7,12 @@ Pairing: handled by the AppleTVPairingDialog in the UI layer.
 
 from __future__ import annotations
 
+import logging
 import re
 import shutil
 import subprocess
 
-
 from clicker.devices.base import BaseClient, StreamingApp, StreamingDevice
-
-import logging
 
 log = logging.getLogger(__name__)
 

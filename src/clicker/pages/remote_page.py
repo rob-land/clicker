@@ -77,7 +77,7 @@ class ClickerRemotePage(Gtk.Box):
     channel_separator: Gtk.Separator = Gtk.Template.Child()
     outer_box:         Gtk.Box       = Gtk.Template.Child()
 
-    def __init__(self, client: 'BaseClient') -> None:
+    def __init__(self, client: BaseClient) -> None:
         super().__init__()
         self.client = client
         self._build_ch_labels()
