@@ -10,10 +10,7 @@ import locale
 import logging
 import sys
 
-import gi
-
-gi.require_version('Gtk', '4.0')
-gi.require_version('Adw', '1')
+# gi.require_version is in clicker.in (suite-standard: once at launcher).
 
 from clicker.const import APP_NAME, LOCALEDIR
 from clicker.logging_setup import configure_logging

@@ -43,6 +43,12 @@ class ClickerWindow(Adw.ApplicationWindow):
             action = Gio.SimpleAction.new(name, None)
             action.connect('activate', handler)
             self.add_action(action)
+        # Suite-standard window action: any child widget can fire a
+        # toast via widget.activate_action("win.toast", GLib.Variant("s", msg)).
+        toast_action = Gio.SimpleAction.new('toast', GLib.VariantType.new('s'))
+        toast_action.connect('activate',
+            lambda _a, p: self.toast_overlay.add_toast(Adw.Toast.new(p.get_string())))
+        self.add_action(toast_action)
 
     def _on_help_overlay(self, *_) -> None:
         builder = Gtk.Builder.new_from_resource('/land/rob/clicker/ui/help-overlay.ui')
