@@ -24,9 +24,9 @@
 
   <launchable type="desktop-id">land.rob.clicker.desktop</launchable>
 
-  <url type="homepage">https://codeberg.org/robland/clicker</url>
-  <url type="bugtracker">https://codeberg.org/robland/clicker/issues</url>
-  <url type="vcs-browser">https://codeberg.org/robland/clicker</url>
+  <url type="homepage">https://github.com/rob-land/clicker</url>
+  <url type="bugtracker">https://github.com/rob-land/clicker/issues</url>
+  <url type="vcs-browser">https://github.com/rob-land/clicker</url>
 
   <provides>
     <binary>clicker</binary>

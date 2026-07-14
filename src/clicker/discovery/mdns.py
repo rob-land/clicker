@@ -51,7 +51,7 @@ def _apple_tv_identifier(atv_proto: str, instance: str, props: dict) -> str:
     if atv_proto == 'companion':
         return _decode(props.get(b'rpMRtID', b''))
     if atv_proto == 'mrp':
-        # macAddress is textual ("90:dd:5d:ad:28:0b"); BluetoothAddress
+        # macAddress is textual ("aa:bb:cc:dd:ee:ff"); BluetoothAddress
         # is 6 raw bytes on tvOS 17+ and decodes to mojibake.
         mac = _decode(props.get(b'macAddress', b''))
         if mac:

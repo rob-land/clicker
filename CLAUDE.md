@@ -75,7 +75,7 @@ data/ui/                    GTK4 UI template files (no custom CSS — Adwaita cl
 
 Listed in `requirements.txt`: `androidtvremote2`, `pyatv`, `zeroconf`.
 
-These must be bundled into the Flatpak via `python3-deps.json` (generated — not committed). **Regenerate before each build** if requirements change.
+These must be bundled into the Flatpak via `python3-deps.json` (committed — CI builds straight from it). **Regenerate and commit** when requirements change.
 
 ## Flatpak build workflow
 
@@ -135,7 +135,7 @@ ssh <user>@<phone-ip> 'flatpak install --user --noninteractive --bundle clicker-
 
 ## Things to watch out for
 
-- `python3-deps.json` is generated, not committed — must exist before `flatpak-builder` runs.
+- `python3-deps.json` is generated but committed (CI relies on it) — regenerate when requirements change.
 - Apple TV support is included but untested.
 - Translations directory (`po/`) exists but is empty — i18n not yet implemented.
 - The app requires network socket permissions (`--share=network`) for all device communication.
