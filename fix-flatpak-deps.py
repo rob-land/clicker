@@ -119,11 +119,13 @@ def fix_sources(module, arches):
         fn = src["url"].split("/")[-1]
         print(f"    tarball : {fn}")
         per_arch = []
+        missing = []
         for arch in arches:
             print(f"    querying: PyPI for {name} {version} {arch} wheel ...", end=" ", flush=True)
             wheels = pypi_wheels_for(name, version, arch)
             if not wheels:
                 print(f"\n    WARNING : no {arch} wheel found")
+                missing.append(arch)
                 continue
             best = wheels[0]
             print("found")
@@ -138,6 +140,13 @@ def fix_sources(module, arches):
             print(f"    WARNING : no wheels found for any arch — leaving tarball unchanged")
             new_sources.append(src)
             continue
+        if missing:
+            # Arches without a wheel still need the sdist (built from
+            # source in the SDK); dropping it breaks those builds.
+            keep = dict(src)
+            keep["only-arches"] = missing
+            print(f"    keeping : sdist for {', '.join(missing)} (no wheel)")
+            per_arch.append(keep)
         new_sources.extend(per_arch)
         replaced += 1
     module["sources"] = new_sources
