@@ -260,16 +260,13 @@ class ClickerRemotePage(Gtk.Box):
             btn.connect('clicked', lambda _b, d=digit: self._press(f'digit_{d}'))
             grid.attach(btn, col, row, 1, 1)
 
+        # Place the pad just above the channel row. Gtk.Box has no
+        # index-based insert; anchor on channel_separator's predecessor
+        # (None means insert at the start, which is still correct).
         sep = Gtk.Separator()
-        pos = 0
-        child = self.outer_box.get_first_child()
-        while child is not None:
-            if child == self.channel_separator:
-                break
-            pos += 1
-            child = child.get_next_sibling()
-        self.outer_box.insert(sep, pos)
-        self.outer_box.insert(section, pos + 1)
+        anchor = self.channel_separator.get_prev_sibling()
+        self.outer_box.insert_child_after(sep, anchor)
+        self.outer_box.insert_child_after(section, sep)
         self._num_pad_separator = sep
         self._num_pad_section = section
 
